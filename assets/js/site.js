@@ -64,7 +64,7 @@
     });
   }
 
-  // Forms: posts to Formspree when an ID is set; until then, opens an email instead
+  // Forms: post to FormSubmit (emails yourturn@); falls back to opening an email if that fails
   document.querySelectorAll('form[data-bb-form]').forEach(function (form) {
     form.addEventListener('submit', function (e) {
       var action = form.getAttribute('action') || '';
@@ -72,7 +72,8 @@
       if (action.indexOf('REPLACE_WITH_FORM_ID') === -1) {
         e.preventDefault();
         fetch(action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
-          .then(function (r) { if (!r.ok) throw new Error(); done(form); })
+          .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+          .then(function (j) { if (j && String(j.success) === 'false') throw new Error(); done(form); })
           .catch(function () { mailto(form); });
         return;
       }
