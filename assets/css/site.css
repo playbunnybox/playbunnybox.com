@@ -99,6 +99,9 @@ ul,ol{margin:0;padding:0}
 
 /* ---------- Page header (inner pages) ---------- */
 .page-head{background:var(--ocean);border-bottom:3px solid var(--ink);position:relative;overflow:hidden}
+.page-head.has-photo{background-color:var(--ocean);background-image:var(--hero-jpg);background-image:image-set(var(--hero-webp) type("image/webp"),var(--hero-jpg) type("image/jpeg"));background-size:cover;background-position:70% center;min-height:clamp(300px,34vw,440px);display:flex;align-items:center}
+.page-head.has-photo .wrap{width:100%}
+@media (max-width:720px){.page-head.has-photo{background-position:78% center}.page-head.has-photo::before{content:"";position:absolute;inset:0;background:rgba(27,43,68,.35)}}
 .page-head .wrap{position:relative;padding-top:clamp(48px,7vw,80px);padding-bottom:clamp(48px,7vw,80px)}
 .page-head h1{color:#fff;-webkit-text-stroke:clamp(5px,.8vw,8px) var(--ink);paint-order:stroke fill;font-size:clamp(46px,7.5vw,92px);line-height:.98;max-width:900px}
 .page-head .lead{color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:var(--r-md);padding:14px 20px;box-shadow:0 5px 0 var(--ink);max-width:640px;margin-top:24px}
