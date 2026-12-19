@@ -64,7 +64,7 @@
     });
   }
 
-  // Forms: post to FormSubmit (emails yourturn@); falls back to opening an email if that fails
+  // Forms: post to Web3Forms (emails studio@); falls back to opening an email if that fails
   document.querySelectorAll('form[data-bb-form]').forEach(function (form) {
     form.addEventListener('submit', function (e) {
       var action = form.getAttribute('action') || '';
@@ -89,7 +89,7 @@
   function mailto(form) {
     var to = form.getAttribute('data-email');
     var lines = [];
-    new FormData(form).forEach(function (v, k) { if (k.charAt(0) !== '_' && v) lines.push(k + ': ' + v); });
+    new FormData(form).forEach(function (v, k) { if (k.charAt(0) !== '_' && ['access_key','from_name','subject','botcheck'].indexOf(k) < 0 && v) lines.push(k + ': ' + v); });
     var subject = form.getAttribute('data-subject') || 'Hello from playbunnybox.com';
     window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
     done(form);
