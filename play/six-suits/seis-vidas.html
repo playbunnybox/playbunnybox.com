@@ -171,7 +171,7 @@ a.tbtn { display: inline-grid; place-items: center; text-decoration: none; color
   <header class="top">
     <div class="brand"><h1>Seis Vidas</h1><span class="phase" id="phase">Playtest build</span></div>
     <div class="tools">
-      <a class="tbtn" href="index.html" title="Six Suits home" aria-label="Six Suits home"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.8 1.5 7.4h2v6.8h3.6V10h1.8v4.2h3.6V7.4h2z" fill="currentColor"/></svg></a>
+      <a class="tbtn" href="./" title="Six Suits home" aria-label="Six Suits home"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.8 1.5 7.4h2v6.8h3.6V10h1.8v4.2h3.6V7.4h2z" fill="currentColor"/></svg></a>
       <button class="tbtn" id="btnPause" aria-pressed="false" title="Pause the bots">Pause</button>
       <button class="tbtn" id="btnSpeed" title="Animation speed">1×</button>
       <button class="tbtn" id="btnMenu" title="Menu">Menu</button>
@@ -835,7 +835,7 @@ function showSetup() {
   openSheet(`<h2>Seis Vidas</h2><p class="note">Playtest build: fresh opponents each round in Phase 1. When La Reserva runs out, Sin Cuartel is fought in Refriegas: the winner keeps their own card, and the last player holding cards wins.</p>
     <h3>Players at the table</h3><div class="seg" id="pc">${[2, 3, 4, 5, 6].map(n => `<button class="btn" data-pc="${n}" aria-pressed="${n === settings.players}">${n}</button>`).join("")}</div>
     <p class="note">You plus ${settings.players - 1} bot${settings.players === 2 ? "" : "s"}.</p>
-    <div class="row"><button class="btn primary" data-act="start">Deal the cards</button><a class="btn" href="index.html">Six Suits home</a></div>`, "setup");
+    <div class="row"><button class="btn primary" data-act="start">Deal the cards</button><a class="btn" href="./">Six Suits home</a></div>`, "setup");
 }
 function showGameOver() {
   const w = G.winner == null ? null : P(G.winner);
