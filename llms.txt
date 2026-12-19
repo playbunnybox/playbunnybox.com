@@ -5,7 +5,7 @@
 ## Main pages
 - [Home](https://playbunnybox.com/): what Bunny Box Games makes and the full game lineup
 - [Games](https://playbunnybox.com/games/): every game, with how-to-play videos and a progress meter for each
-- [Shop](https://playbunnybox.com/shop/): games sold direct, including the Six Suits deck and Boulder Bender
+- [Shop](https://playbunnybox.com/shop/): games ready to take home: Not Potato, NonVerBal, Escalation and the Six Suits deck
 - [Work With Us](https://playbunnybox.com/work-with-us/): publishing, stocking and custom game options
 - [About](https://playbunnybox.com/about/): the studio, its values and how it designs games
 - [Contact](https://playbunnybox.com/contact/)
