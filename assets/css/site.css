@@ -454,3 +454,4 @@ h1,h2,h3,.h1,.h2,.h3{text-wrap:balance}
 .faq details p{margin:10px 0 0;text-wrap:pretty}
 .prose p,.prose li{text-wrap:pretty}
 .prose h2,.prose h3{text-wrap:balance}
+.prose>p,.prose>ul{max-width:860px}
