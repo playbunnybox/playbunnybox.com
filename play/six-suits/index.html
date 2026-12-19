@@ -1,0 +1,142 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Six Suits</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&display=swap">
+<style>
+@font-face { font-family: "LM Title"; font-weight: bold; src: url("fonts/lmroman12-bold.otf") format("opentype"); font-display: swap; }
+@font-face { font-family: "LM Demi"; src: url("fonts/lmromandemi10-regular.otf") format("opentype"); font-display: swap; }
+/* Six Suits home: pick a game. Same single dark Deco table theme as the game screens so the ivory card art reads. */
+:root {
+  --table: #0e0d0c; --panel: #1a1815; --panel-2: #24211c; --line: #3a352c;
+  --gold: #c59e59; --gold-soft: #8a7142; --ivory: #fbf5e5; --ink: #ece4d2; --muted: #a69b86;
+  --crimson-deep: #9c0c29;
+  --font-display: "LM Demi", "Latin Modern Roman Demi", "Didot", "Bodoni 72", Georgia, serif;
+  --font-ui: "Josefin Sans", "Futura", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+html, body { margin: 0; min-height: 100%; }
+body { background: radial-gradient(140% 70% at 50% 0%, #211d17 0%, var(--table) 60%); background-color: var(--table); color: var(--ink); font-family: var(--font-ui); font-size: 15px; }
+a { color: inherit; text-decoration: none; }
+.wrap { max-width: 560px; margin: 0 auto; box-sizing: border-box; padding: max(18px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 18px; }
+
+/* hero: a fanned trio of court cards over the back */
+.fan { position: relative; height: 196px; margin: 8px 0 4px; }
+.fan img { --a: calc((var(--i) - 2.5) * 8deg); position: absolute; left: 50%; bottom: 30px; width: 84px; aspect-ratio: 5 / 7; border-radius: 6px; box-shadow: 0 2px 0 rgba(0,0,0,.5), 0 6px 16px rgba(0,0,0,.5); transform-origin: 50% 320%; transform: translateX(-50%) rotate(var(--a)); }
+
+.title { text-align: center; display: grid; gap: 16px; }
+.title h1 { margin: 0; font-family: "LM Title", "Latin Modern Roman", Georgia, serif; font-weight: bold; color: var(--gold); font-size: 46px; letter-spacing: .1em; padding-left: .1em; line-height: 1; white-space: nowrap; }
+.title .logo { display: block; width: min(100%, 400px); height: auto; margin: 6px auto 0; }
+.title p { margin: 0; color: var(--muted); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
+.suits { display: flex; justify-content: center; gap: 14px; }
+.suits img { width: 20px; height: 20px; object-fit: contain; }
+.rule { display: flex; align-items: center; gap: 10px; color: var(--gold); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; }
+.rule::before, .rule::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-soft)); }
+.rule::after { background: linear-gradient(90deg, var(--gold-soft), transparent); }
+
+/* playable games */
+.games { display: grid; gap: 10px; }
+.game { display: grid; grid-template-columns: 58px 1fr auto; gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--gold-soft); border-radius: 12px; padding: 10px 14px 10px 10px; }
+.game:hover, .game:focus-visible { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); outline: none; }
+.game img { width: 58px; aspect-ratio: 5 / 7; border-radius: 5px; display: block; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.game h2 { margin: 0 0 3px; font-family: var(--font-display); font-weight: 400; font-size: 22px; color: var(--ivory); letter-spacing: .03em; }
+.game .meta { color: var(--muted); font-size: 13px; line-height: 1.35; }
+.game .go { background: var(--gold); color: #1a1408; font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; border-radius: 8px; padding: 9px 12px; }
+
+/* coming soon */
+.soon { display: grid; gap: 8px; }
+.soon div { border: 1px dashed var(--line); border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.soon b { font-family: var(--font-display); font-weight: 400; font-size: 18px; white-space: nowrap; color: var(--muted); letter-spacing: .02em; }
+.soon span { font-size: 10px; white-space: nowrap; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-soft); }
+.foot { text-align: center; color: var(--muted); font-size: 11px; letter-spacing: .08em; }
+@media (max-width: 360px) { .title h1 { font-size: 38px; } .soon b { font-size: 16px; } }
+
+.mute { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 5; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--gold-soft); color: var(--gold); cursor: pointer; padding: 0; }
+.mute:hover, .mute:focus-visible { border-color: var(--gold); outline: none; }
+.tap { text-align: center; color: var(--muted); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; margin-top: -8px; min-height: 14px; }
+</style>
+
+<button class="mute" id="btnSound" type="button" aria-label="Mute music"></button>
+<div class="wrap">
+  <header class="title">
+    <h1><img class="logo" src="logo.svg" alt="Six Suits" width="1264" height="1178"></h1>
+  </header>
+
+  <div class="rule">Choose a game</div>
+  <nav class="games">
+    <a class="game" href="seis-vidas.html">
+      <img src="cards/diamonds-king.svg" alt="">
+      <div><h2>Seis Vidas</h2><div class="meta">Six Lives · dueling game<br>2–6 players</div></div>
+      <span class="go">Play</span>
+    </a>
+    <a class="game" href="six-pack-draw.html">
+      <img src="cards/horseshoes-ace.svg" alt="">
+      <div><h2>Six-Pack Draw</h2><div class="meta">Six-card draw poker<br>2–6 players</div></div>
+      <span class="go">Play</span>
+    </a>
+    <a class="game" href="three-team-spades.html">
+      <img src="cards/spades-ace.svg" alt="">
+      <div><h2 style="white-space:nowrap;font-size:19px">Three-Team Spades</h2><div class="meta">Partnership trick-taking<br>6 players, 3 teams</div></div>
+      <span class="go">Play</span>
+    </a>
+    <a class="game" href="rainbow-rummy.html">
+      <img src="cards/stars-queen.svg" alt="">
+      <div><h2>Rainbow Rummy</h2><div class="meta">Sets, runs and Rainbows<br>2–6 players</div></div>
+      <span class="go">Play</span>
+    </a>
+    <a class="game" href="six-pillars.html">
+      <img src="cards/horseshoes-king.svg" alt="">
+      <div><h2>Six Pillars</h2><div class="meta">Solitaire, nine columns<br>1 player</div></div>
+      <span class="go">Play</span>
+    </a>
+    <a class="game" href="crazy-sixes.html">
+      <img src="cards/hearts-06.svg" alt="">
+      <div><h2>Crazy Sixes</h2><div class="meta">Shedding game, Sixes wild<br>2–6 players</div></div>
+      <span class="go">Play</span>
+    </a>
+  </nav>
+
+  <p class="foot">© 2026 Bunny Box Games</p>
+</div>
+
+<script>
+/* Home screen music: same loop as the games. Browsers only allow sound after a tap, so it starts on the first touch
+   (or right away if the browser already allows it). The song's position is handed to Six Pillars so it carries on. */
+(() => {
+  const LOOP = { start: 50.85, end: 118.467 }, KEY = "sp-settings-v1";
+  const ls = { get() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} } };
+  const st = Object.assign({ music: true, sfx: true }, ls.get());
+  const ON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6h2.6L8 3v10L4.6 10H2z" fill="currentColor"/><path d="M10.4 5.4a3.6 3.6 0 0 1 0 5.2M12.2 3.6a6.1 6.1 0 0 1 0 8.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+  const OFF = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6h2.6L8 3v10L4.6 10H2z" fill="currentColor"/><path d="M10.5 5.8l4 4.4M14.5 5.8l-4 4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+  let ctx = null, gm = null, buf = null, src = null, loading = false, off = 0, t0 = 0;
+  const btn = document.getElementById("btnSound");
+  const paint = () => { btn.innerHTML = st.music ? ON : OFF; btn.setAttribute("aria-label", st.music ? "Mute music" : "Play music"); btn.setAttribute("aria-pressed", String(!st.music)); };
+  function ac() { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); gm = ctx.createGain(); gm.gain.value = 0; gm.connect(ctx.destination); }
+    if (ctx.state === "suspended" && !document.hidden) ctx.resume(); return ctx; }
+  function pos() { if (!src) return null; let p = off + (ctx.currentTime - t0); if (p >= LOOP.end) p = LOOP.start + (p - LOOP.start) % (LOOP.end - LOOP.start); return p; }
+  function take() { try { const o = JSON.parse(sessionStorage.getItem("ss-music-pos") || "null"); sessionStorage.removeItem("ss-music-pos"); if (!o || Date.now() - o.t > 30000) return 0; let p = o.p + (Date.now() - o.t) / 1000; if (p >= LOOP.end) p = LOOP.start + (p - LOOP.start) % (LOOP.end - LOOP.start); return p; } catch (e) { return 0; } }
+  function save() { const p = pos(); if (p != null && st.music) try { sessionStorage.setItem("ss-music-pos", JSON.stringify({ p, t: Date.now() })); } catch (e) {} }
+  async function play() {
+    const c = ac(); if (!c) return;
+    gm.gain.setTargetAtTime(st.music ? .32 : 0, c.currentTime, .4);
+    if (src || loading || !st.music) return;
+    loading = true;
+    try { if (!buf) { const ab = await (await fetch("audio/six-pillars-music.mp3")).arrayBuffer(); buf = await new Promise((ok, no) => c.decodeAudioData(ab, ok, no)); } } catch (e) { loading = false; return; }
+    loading = false; if (src) return;
+    src = c.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = LOOP.start; src.loopEnd = Math.min(LOOP.end, buf.duration);
+    off = take(); t0 = c.currentTime; src.connect(gm); src.start(0, off);
+  }
+  btn.onclick = () => { st.music = !st.music; const v = ls.get(); v.music = st.music; ls.set(v); paint(); if (st.music) play(); else if (ctx) gm.gain.setTargetAtTime(0, ctx.currentTime, .15); };
+  paint();
+  const kick = () => { if (st.music) play(); else ac(); };
+  ["pointerdown", "keydown", "touchend"].forEach(t => document.addEventListener(t, kick, { once: true, capture: true }));
+  document.addEventListener("visibilitychange", () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
+  window.addEventListener("pagehide", save);
+  document.querySelectorAll("a.game").forEach(a => a.addEventListener("click", save));
+  /* if the browser already allows sound (it often does after you've played), start straight away */
+  if (st.music) { const c = ac(); if (c && c.state === "running") play(); }
+})();
+</script>
+
+</body></html>

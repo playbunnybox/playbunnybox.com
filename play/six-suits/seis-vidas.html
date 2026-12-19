@@ -1,0 +1,978 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Seis Vidas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Limelight&display=swap">
+<style>
+/* Layout: one-screen card table — header, player rail, duel stage (flex), prompt, hand, log. Deliberately single dark theme: a black-lacquer Deco table so the ivory card art reads. */
+:root {
+  --table: #0e0d0c;
+  --panel: #1a1815;
+  --panel-2: #24211c;
+  --line: #3a352c;
+  --gold: #c59e59;
+  --gold-soft: #8a7142;
+  --ivory: #fbf5e5;
+  --ink: #ece4d2;
+  --muted: #a69b86;
+  --crimson: #c4223f;
+  --crimson-deep: #9c0c29;
+  --good: #7fb37a;
+  --warn: #e0a43c;
+  --font-display: "Limelight", "Didot", "Bodoni 72", Georgia, serif;
+  --font-ui: "Josefin Sans", "Futura", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+body { background: var(--table); color: var(--ink); font-family: var(--font-ui); font-size: 14px; overflow: hidden; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--table); }
+button { font-family: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .card:focus-visible, .chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+#app { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; max-width: 720px; margin: 0 auto;
+  padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); padding-block: 6px 4px; gap: 6px; }
+
+/* header */
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.brand h1 { font-family: var(--font-display); font-weight: 400; font-size: 20px; margin: 0; color: var(--gold); letter-spacing: .04em; white-space: nowrap; }
+.phase { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tools { display: flex; gap: 4px; }
+.tbtn { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; height: 30px; min-width: 34px; padding: 0 7px; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+.tbtn[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.statusbar { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: stretch; }
+.favor { display: flex; align-items: center; gap: 8px; background: linear-gradient(90deg, rgba(197,158,89,.18), rgba(197,158,89,.04)); border: 1px solid var(--gold-soft); border-radius: 8px; padding: 4px 10px; min-width: 0; }
+.favor .lbl { font-size: 10px; letter-spacing: .16em; color: var(--gold); font-weight: 700; }
+.favor .suits { display: flex; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
+.favor .fs { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 15px; }
+.favor .none { color: var(--muted); font-size: 13px; }
+.pile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 3px 10px; display: grid; justify-items: center; align-content: center; min-width: 62px; }
+.pile b { font-size: 18px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.pile span { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+button.pile:hover { border-color: var(--gold-soft); }
+
+/* player rail */
+.players { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; }
+.players::-webkit-scrollbar { display: none; }
+.chip { flex: 0 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; text-align: left; display: grid; gap: 1px; min-width: 78px; }
+.chip .nm { font-weight: 700; font-size: 13px; white-space: nowrap; }
+.chip .ct { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip .ct b { color: var(--ink); }
+.chip.me { border-color: var(--gold-soft); }
+.chip.duel { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.chip.out { opacity: .4; text-decoration: line-through; }
+.chip .tag { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+
+/* stage */
+.stage { background: radial-gradient(120% 90% at 50% 0%, #1d1a15 0%, var(--table) 70%); border: 1px solid var(--line); border-radius: 10px; min-height: 0; display: grid; grid-template-rows: auto minmax(0,1fr) auto; overflow: hidden; }
+.stage-head { padding: 6px 10px; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.stage-head b { color: var(--ink); }
+.stage-head .sh img { width: 12px; height: 12px; vertical-align: -1px; } .stage-head .cr { color: #ff6b83; font-weight: 700; } .stage-head .cb { color: var(--ink); font-weight: 700; }
+.stage-body { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 6px 8px; min-height: 0; container-type: size; overflow: hidden; }
+.side { display: grid; justify-items: center; gap: 4px; min-width: 0; }
+.stage-body.melee { display: grid; grid-template-columns: repeat(var(--cols), auto); justify-content: center; gap: 6px 8px; }
+.stage-body.melee .side .who { font-size: 11px; }
+.stage-body.melee .card.big { --w: var(--mw, 64px); }
+.side .who { font-weight: 700; font-size: 13px; white-space: nowrap; }
+.pips { display: flex; gap: 4px; }
+.pips i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--gold); }
+.pips i.on { background: var(--gold); }
+.vs { font-family: var(--font-display); color: var(--gold); font-size: 18px; }
+.stage-foot { min-height: 34px; padding: 6px 10px; text-align: center; font-size: 13px; border-top: 1px solid var(--line); }
+.stage-foot.win { color: var(--good); } .stage-foot.lose { color: var(--crimson); } .stage-foot.clash { color: var(--warn); }
+.levee { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.idle { color: var(--muted); text-align: center; padding: 12px; font-size: 13px; line-height: 1.5; }
+.idle strong { color: var(--ink); }
+
+/* cards */
+.card { --w: 64px; position: relative; width: var(--w); flex: 0 0 auto; border: 0; padding: 0; background: none; display: grid; gap: 3px; justify-items: center; }
+.card .face { width: var(--w); aspect-ratio: 5 / 7; border-radius: calc(var(--w) * .07); background: var(--ivory); overflow: hidden; position: relative; box-shadow: 0 1px 0 rgba(0,0,0,.5), 0 3px 10px rgba(0,0,0,.45); }
+.card .face img { width: 100%; height: 100%; display: block; }
+.card .fb { display: none; position: absolute; inset: 0; color: #050403; place-content: center; justify-items: center; gap: 4px; font-weight: 700; font-size: calc(var(--w) * .34); }
+.card .fb img { width: calc(var(--w) * .38); height: auto; }
+.card.fallback .face > img { display: none; } .card.fallback .fb { display: grid; }
+.card .fb.red { color: var(--crimson-deep); }
+.card .badge { font-weight: 700; font-size: 13px; line-height: 1; display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px; border-radius: 5px; background: var(--panel-2); }
+.card .badge img { width: 12px; height: 12px; object-fit: contain; }
+.card .badge.red { color: #ff6b83; } .card .badge.blk { color: var(--ink); }
+.card.fav .face { box-shadow: 0 0 0 2px var(--gold), 0 0 12px rgba(197,158,89,.55); }
+.card.fav .badge { background: var(--gold); color: #1a1408; }
+.card.fav .badge::after { content: "F"; font-size: 9px; margin-left: 2px; border: 1px solid currentColor; border-radius: 3px; padding: 0 2px; }
+.card.back .face { background: #0e0d0c; }
+.card.slot .face { background: transparent; border: 1px dashed var(--gold-soft); box-shadow: none; }
+.card.sel .face { transform: translateY(-8px); box-shadow: 0 0 0 3px var(--gold), 0 10px 18px rgba(0,0,0,.6); }
+.card.dim { opacity: .45; }
+.card.big { --w: min(30cqw, calc((100cqh - 58px) * 0.714), 132px); }
+.card.mini { --w: 46px; } .card.mini .badge { font-size: 11px; }
+.flip .face { animation: flip .35s ease-out; }
+@keyframes flip { from { transform: rotateY(90deg); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .flip .face { animation: none; } .card.sel .face { transform: none; } }
+
+/* prompt */
+.prompt { display: grid; gap: 6px; }
+.prompt .msg { font-size: 13px; line-height: 1.35; }
+.prompt .msg b { color: var(--gold); }
+.prompt .msg.peek { font-size: 12px; color: var(--muted); }
+.prompt .msg.peek img { width: 11px; height: 11px; vertical-align: -1px; } .prompt .cr { color: #ff6b83; font-weight: 700; } .prompt .cb { color: var(--ink); font-weight: 700; }
+.favor { cursor: pointer; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font-weight: 700; font-size: 14px; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; }
+.btn.primary { background: var(--gold); color: #1a1408; border-color: var(--gold); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn img { width: 16px; height: 16px; object-fit: contain; }
+.btn small { font-weight: 400; color: var(--muted); }
+.btn.primary small { color: #3b2f17; }
+
+/* hand */
+.hand { display: flex; gap: 6px; overflow-x: auto; padding: 10px 2px 2px; scrollbar-width: thin; }
+.hand .card { --w: clamp(58px, 17.5vw, 92px); }
+.hand-empty { color: var(--muted); font-size: 13px; padding: 10px 2px; }
+.handlbl { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: -6px; }
+
+/* log */
+.log { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; height: 92px; overflow-y: auto; padding: 5px 8px; font-size: 12px; line-height: 1.4; }
+.log.tall { height: 42dvh; }
+.log p { margin: 0 0 3px; }
+.log p.sys { color: var(--gold); }
+.log p.dim { color: var(--muted); }
+.log img { width: 11px; height: 11px; vertical-align: -1px; object-fit: contain; }
+.log .cr { color: #ff6b83; font-weight: 700; } .log .cb { color: var(--ink); font-weight: 700; }
+.loghead { display: flex; justify-content: space-between; align-items: center; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.loghead button { background: none; border: 0; color: var(--gold); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; padding: 2px 0; }
+
+/* overlay */
+.overlay { position: fixed; inset: 0; background: rgba(5,4,3,.78); display: grid; place-items: end center; z-index: 20; padding: env(safe-area-inset-top, 0px) max(8px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(8px, env(safe-area-inset-left, 0px)); }
+.sheet { width: min(720px, 100%); max-height: 92dvh; overflow-y: auto; background: var(--panel); border: 1px solid var(--gold-soft); border-bottom: 0; border-radius: 14px 14px 0 0; padding: 14px 16px 18px; display: grid; gap: 12px; }
+.sheet h2 { font-family: var(--font-display); font-weight: 400; color: var(--gold); margin: 0; font-size: 22px; letter-spacing: .03em; text-wrap: balance; }
+.sheet h3 { margin: 4px 0 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.sheet p { margin: 0; line-height: 1.5; color: var(--ink); max-width: 65ch; }
+.sheet .note { color: var(--muted); font-size: 13px; }
+.grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.grid .card { --w: 56px; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg .btn[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+table.t { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.t th, .t td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.t th { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.t tr.lead td { color: var(--gold); font-weight: 700; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; }
+ul.assume { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; line-height: 1.45; color: var(--ink); }
+.winner { font-family: var(--font-display); font-size: 34px; color: var(--gold); text-align: center; margin: 4px 0; }
+a.btn { text-decoration: none; color: inherit; }
+.sheet p, .idle p { text-wrap: pretty; }
+a.tbtn { display: inline-grid; place-items: center; text-decoration: none; color: inherit; box-sizing: border-box; }
+</style>
+<link rel="stylesheet" href="table.css">
+
+<div id="app" class="tapp">
+  <header class="top">
+    <div class="brand"><h1>Seis Vidas</h1><span class="phase" id="phase">Playtest build</span></div>
+    <div class="tools">
+      <a class="tbtn" href="index.html" title="Six Suits home" aria-label="Six Suits home"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.8 1.5 7.4h2v6.8h3.6V10h1.8v4.2h3.6V7.4h2z" fill="currentColor"/></svg></a>
+      <button class="tbtn" id="btnPause" aria-pressed="false" title="Pause the bots">Pause</button>
+      <button class="tbtn" id="btnSpeed" title="Animation speed">1×</button>
+      <button class="tbtn" id="btnMenu" title="Menu">Menu</button>
+    </div>
+  </header>
+  <section class="ttable" aria-label="Table">
+    <div class="trail"><div class="tfelt"></div></div>
+    <div id="seats"></div>
+    <div class="tcenter">
+      <div class="statusbar tpills">
+        <div class="favor tpill" id="favor" role="button" tabindex="0" title="View La Muestra"><span class="lbl">FAVOR</span><span class="suits"><span class="none">Not set</span></span></div>
+        <div class="pile tpill plain" id="reserve"><b>0</b><span>La Reserva</span></div>
+        <button class="pile tpill plain" id="fallen" title="View Los Caídos"><b>0</b><span>Los Caídos</span></button>
+      </div>
+      <main class="stage" id="stage"></main>
+    </div>
+  </section>
+  <section class="tmine"><span class="tme" id="mine"></span></section>
+  <section><div class="hand" id="hand"></div></section>
+  <section class="prompt" id="prompt" aria-live="polite"></section>
+  <section>
+    <div class="loghead"><span>Game log</span><button id="btnLog">Expand</button></div>
+    <div class="log" id="log" aria-live="polite"></div>
+  </section>
+</div>
+<div class="overlay" id="overlay" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script src="table.js"></script>
+<script src="sound.js"></script>
+<script src="ux.js"></script>
+<script>
+/* =====================================================================
+   RULES CONSTANTS — tweak the variant here.
+   ===================================================================== */
+const RULES = {
+  HAND_SIZE: 6,            // cards dealt; Phase 1 Relief refills to this; never exceeded in Phase 1
+  DRAFT_SIZE: 6,           // cards each player keeps at the Sin Cuartel transition
+  LEVEE_SIZE: 6,           // cards revealed from La Reserva at the start of each Phase 1 round
+  PHASE1_BEST_OF: 3,       // passes per duel in Phase 1 (first to ceil(n/2) wins)
+  // Phase 1, fresh opponents: the opener challenges anyone; after that the duel winner may only challenge
+  // a player who hasn't dueled yet this round. The round ends once everyone still in has dueled (players − 1 duels).
+  // Sin Cuartel (Champions, 5 Dec 2026) is a series of Refriegas: everyone still in plays one card at once.
+  // Every Refriega's Favor is flipped from the new Reserve. Tied top cards Clash and fall, and the next-best card wins.
+  // The winner takes their own card back into their hand; every other card goes to Los Caídos.
+  // You're out when your hand is empty; the last player holding cards wins.
+  NQ_SAFETY_CAP: 1500,     // app-only guard against a runaway endgame (not a rule)
+  MIN_PLAYERS: 2, MAX_PLAYERS: 6,
+};
+/* Bot tuning (not rules): how sure a bot must be before spending a card it expects to win with. */
+const AI = { CONFIDENT: 0.65, MUST_WIN_CONFIDENT: 0.8, DRAFT_SUIT_BONUS: 4 };
+
+/* ASSUMPTIONS made where the brief left room (also shown in Menu → Rules in this build):
+   1. La Muestra stays on the table for the whole round and moves to Los Caídos when the round ends (Chase's call).
+   2. Carta Blanca needs 2+ revealed cards, all different suits. A 1-card La Muestra simply names that suit.
+   3. If La Muestra itself empties La Reserva, Phase 1 ends at once (no duels that round).
+   4. Relief order: challenger first, then defender.
+   5. The app picks a random dealer; the player to the dealer's left opens round 1 (seats run in player order).
+   6. If both duelists run out of cards at the same moment, the challenger loses.
+*/
+
+const ICONS = {"spades": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 136.0\"><g transform=\"translate(50 56) scale(1) translate(-50 -56)\"><path d=\"M 50 0 C 44 16 0 34 0 64 A 26 26 0 0 0 46 80.61 C 47 95 42 106 28 112 L 50 112 L 72 112 C 58 106 53 95 54 80.61 A 26 26 0 0 0 100 64 C 100 34 56 16 50 0 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 0 C 56 16 100 34 100 64 A 26 26 0 0 1 54 80.61 C 53 95 58 106 72 112 L 50 112 Z\" fill=\"#050403\"/><path d=\"M 50 0 C 44 16 0 34 0 64 A 26 26 0 0 0 46 80.61 C 47 95 42 106 28 112 L 50 112 Z\" fill=\"#2D2E33\"/></g></svg>", "hearts": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 126.0\"><g transform=\"translate(50 51) scale(1) translate(-50 -51)\"><path d=\"M 50 20 A 26 26 0 0 0 0 30 C 0 58 32 78 50 102 C 68 78 100 58 100 30 A 26 26 0 0 0 50 20 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 20 A 26 26 0 0 1 100 30 C 100 58 68 78 50 102 Z\" fill=\"#600517\"/><path d=\"M 50 20 A 26 26 0 0 0 0 30 C 0 58 32 78 50 102 Z\" fill=\"#9C0C29\"/></g></svg>", "diamonds": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 136.0\"><g transform=\"translate(50 56) scale(1) translate(-50 -56)\"><path d=\"M 50 0 Q 31 32 8 56 Q 31 80 50 112 Q 69 80 92 56 Q 69 32 50 0 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 0 Q 69 32 92 56 Q 69 80 50 112 Z\" fill=\"#600517\"/><path d=\"M 50 0 Q 31 32 8 56 Q 31 80 50 112 Z\" fill=\"#9C0C29\"/></g></svg>", "clubs": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 136.0\"><g transform=\"translate(50 56) scale(1) translate(-50 -56)\"><path d=\"M 50 1 A 25 25 0 0 0 27.62 37.14 A 25 25 0 1 0 44 78.25 C 46 96 41 106 28 112 L 50 112 L 72 112 C 59 106 54 96 56 78.25 A 25 25 0 1 0 72.38 37.14 A 25 25 0 0 0 50 1 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 1 A 25 25 0 0 1 72.38 37.14 A 25 25 0 1 1 56 78.25 C 54 96 59 106 72 112 L 50 112 Z\" fill=\"#050403\"/><path d=\"M 50 1 A 25 25 0 0 0 27.62 37.14 A 25 25 0 1 0 44 78.25 C 46 96 41 106 28 112 L 50 112 Z\" fill=\"#2D2E33\"/></g></svg>", "stars": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 130.7\"><g transform=\"translate(50 53.37) scale(1) translate(-50 -53.37)\"><path d=\"M 50 0 L 33.35 36.09 L -6.11 40.77 L 23.07 67.75 L 15.32 106.73 L 50 87.32 L 84.68 106.73 L 76.93 67.75 L 106.11 40.77 L 66.65 36.09 L 50 0 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 0 L 66.65 36.09 L 106.11 40.77 L 76.93 67.75 L 84.68 106.73 L 50 87.32 Z\" fill=\"#600517\"/><path d=\"M 50 0 L 33.35 36.09 L -6.11 40.77 L 23.07 67.75 L 15.32 106.73 L 50 87.32 Z\" fill=\"#9C0C29\"/></g></svg>", "horseshoes": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 126.0\"><g transform=\"translate(50 51) scale(1) translate(-50 -51)\"><path d=\"M 50 82 A 24 36 0 0 1 39.01 14 L 41.51 14 L 41.51 3 L 16.97 3 L 16.97 14 L 23.47 14 A 48 48 0 0 0 50 102 A 48 48 0 0 0 76.53 14 L 83.03 14 L 83.03 3 L 58.49 3 L 58.49 14 L 60.99 14 A 24 36 0 0 1 50 82 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 82 A 24 36 0 0 0 60.99 14 L 58.49 14 L 58.49 3 L 83.03 3 L 83.03 14 L 76.53 14 A 48 48 0 0 1 50 102 Z\" fill=\"#050403\"/><path d=\"M 50 82 A 24 36 0 0 1 39.01 14 L 41.51 14 L 41.51 3 L 16.97 3 L 16.97 14 L 23.47 14 A 48 48 0 0 0 50 102 Z\" fill=\"#2D2E33\"/></g></svg>"};
+const SUITS = [
+  { k: "spades", name: "Spades", red: false }, { k: "hearts", name: "Hearts", red: true },
+  { k: "diamonds", name: "Diamonds", red: true }, { k: "clubs", name: "Clubs", red: false },
+  { k: "horseshoes", name: "Horseshoes", red: false }, { k: "stars", name: "Stars", red: true },
+];
+const SUIT = Object.fromEntries(SUITS.map(s => [s.k, s]));
+const ICON_URL = Object.fromEntries(Object.entries(ICONS).map(([k, v]) => [k, "data:image/svg+xml;charset=utf-8," + encodeURIComponent(v)]));
+const BOT_NAMES = ["Rex", "Mara", "Otto", "Lena", "Vito"];
+const RL = r => r <= 10 ? String(r) : { 11: "J", 12: "Q", 13: "K", 14: "A" }[r];
+const RNAME = r => r <= 10 ? String(r) : { 11: "Jack", 12: "Queen", 13: "King", 14: "Ace" }[r];
+const fileFor = c => `cards/${c.suit}-${c.rank === 14 ? "ace" : c.rank === 11 ? "jack" : c.rank === 12 ? "queen" : c.rank === 13 ? "king" : String(c.rank).padStart(2, "0")}.svg`;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* ------------------------------ state ------------------------------ */
+const settings = { speed: 1, paused: false, players: 4, peek: false };
+try { const s = JSON.parse(localStorage.getItem("sv-settings") || "{}"); if (s.speed) settings.speed = s.speed; if (s.players) settings.players = s.players; } catch (e) {}
+const saveSettings = () => { try { localStorage.setItem("sv-settings", JSON.stringify({ speed: settings.speed, players: settings.players })); } catch (e) {} };
+
+let G = null; let TOKEN = 0;
+class Cancelled extends Error {}
+
+function newDeck() { const d = []; let id = 0; for (const s of SUITS) for (let r = 2; r <= 14; r++) d.push({ id: id++, suit: s.k, rank: r }); return shuffle(d); }
+const isFav = c => G.favor.has(c.suit);
+const alive = () => G.players.filter(p => p.alive);
+const P = i => G.players[i];
+const me = () => G.players[0];
+
+/* ------------------------------ text helpers ------------------------------ */
+function ctxt(c, favored) {
+  const s = SUIT[c.suit];
+  return `${favored ? "Favored " : ""}<span class="${s.red ? "cr" : "cb"}">${RL(c.rank)}<img src="${ICON_URL[c.suit]}" alt="${s.name}"></span>`;
+}
+const nm = p => p.human ? "you" : p.name;
+const Nm = p => p.human ? "You" : p.name;
+const poss = p => p.human ? "your" : p.name + "'s";
+const Poss = p => p.human ? "Your" : p.name + "'s";
+function suitTxt(k) { return `<img src="${ICON_URL[k]}" alt="">${SUIT[k].name}`; }
+
+function log(html, cls = "") { G.log.push({ html, cls }); renderLog(); }
+
+/* ------------------------------ timing / input ------------------------------ */
+function check(tok) { if (tok !== TOKEN) throw new Cancelled(); }
+async function wait(ms, tok) {
+  let left = ms * settings.speed;
+  while (left > 0 || settings.paused || (G && G.hold)) {
+    await new Promise(r => setTimeout(r, 50)); check(tok);
+    if (!settings.paused && !(G && G.hold)) left -= 50;
+  }
+}
+function ask(kind, data, tok) {
+  check(tok);
+  return new Promise((resolve, reject) => { G.pending = { kind, data, resolve, reject, tok }; G.sel = null; render(); });
+}
+function answer(v) { const p = G.pending; if (!p) return; G.pending = null; G.sel = null; closeSheet(); render(); p.resolve(v); }
+
+/* ------------------------------ game setup ------------------------------ */
+function newGame(n, hold = false) {
+  TOKEN++; if (G && G.pending) { try { G.pending.reject(new Cancelled()); } catch (e) {} }
+  settings.players = n; saveSettings();
+  const deck = newDeck();
+  const players = [{ name: "You", human: true }].concat(shuffle(BOT_NAMES.slice()).slice(0, n - 1).map(name => ({ name, human: false })))
+    .map((p, i) => ({ ...p, idx: i, hand: [], captured: [], alive: true, p1Captures: 0, draft: null, pool: null }));
+  G = { tok: TOKEN, players, reserve: deck, fallen: [], favor: new Set(), favorNote: "", phase: "p1", round: 0, levee: [],
+        hold, lastP1Winner: null, favorStack: null, duelPreview: null, duel: null, stage: { mode: "idle" }, log: [], pending: null, sel: null, duelNo: 0, duelsInRound: 0, winner: null, leaders: [] };
+  for (let k = 0; k < RULES.HAND_SIZE; k++) for (const p of players) p.hand.push(G.reserve.shift());
+  closeSheet(); render();
+  run(G.tok).catch(e => { if (!(e instanceof Cancelled)) { console.error(e); log("Error: " + esc(e.message), "sys"); } });
+}
+
+/* ------------------------------ main flow ------------------------------ */
+async function run(tok, at) {
+  await wait(0, tok); // a held table (behind the setup sheet) waits here
+  let opener;
+  if (!at) {
+    KIT && KIT.matchStart();
+    log(`New game: ${G.players.length} players. Each holds ${RULES.HAND_SIZE} cards; ${G.reserve.length} in La Reserva.`, "sys");
+    const dealer = pick(G.players).idx; G.dealer = dealer;
+    opener = (dealer + 1) % G.players.length;
+    log(`${Nm(P(dealer))} ${P(dealer).human ? "deal" : "deals"}. ${Nm(P(opener))} ${P(opener).human ? "sit" : "sits"} to the dealer's left and ${P(opener).human ? "open" : "opens"} round 1.`);
+  } else opener = at.opener;
+  if (!at || at.phase === "p1") {
+  // ---- Phase 1 ----
+  while (G.reserve.length > 0) {
+    checkpoint("p1", opener);
+    G.round++;
+    await levee(opener, tok);
+    if (G.reserve.length === 0) { log("La Muestra emptied La Reserva. Phase 1 ends before any duel this round.", "sys"); endRound(); break; }
+    const N = alive().length - 1;   // fresh opponents: every duel brings in a player who hasn't dueled yet
+    G.duelsInRound = N;
+    let ch = opener, lastWinner = opener; const dueled = new Set();
+    for (let d = 1; d <= N; d++) {
+      G.duelNo = d;
+      const opp = await chooseOpponent(ch, dueled, tok);
+      dueled.add(ch); dueled.add(opp);
+      const r = await duel(ch, opp, RULES.PHASE1_BEST_OF, tok);
+      relief([ch, opp]);
+      lastWinner = r.winner; ch = r.winner; G.lastP1Winner = r.winner;
+      render();
+      if (G.reserve.length === 0) { log("La Reserva is empty. Phase 1 ends now.", "sys"); break; }
+    }
+    opener = lastWinner;
+    endRound();
+    if (G.reserve.length > 0) log(`Round ${G.round} ends. ${Nm(P(opener))} won the last duel and ${P(opener).human ? "open" : "opens"} round ${G.round + 1}.`, "dim");
+  }
+  }
+  if (!at || at.phase !== "nq") {
+  // ---- Transition ----
+  checkpoint("tr", opener);
+  await transition(tok);
+  if (alive().length <= 1) return gameOver(tok);
+  }
+  // ---- Sin Cuartel ----
+  await noQuarter(tok, at && at.phase === "nq" ? at : null);
+  gameOver(tok);
+}
+
+function endRound() {
+  if (!G.levee.length) return;
+  G.fallen.push(...G.levee);
+  log(`La Muestra (${G.levee.length} card${G.levee.length === 1 ? "" : "s"}) goes to Los Caídos.`, "dim");
+  G.levee = []; render();
+}
+async function levee(opener, tok) {
+  const n = Math.min(RULES.LEVEE_SIZE, G.reserve.length);
+  G.levee = G.reserve.splice(0, n);   // stays on the table all round; moves to Los Caídos at round end (endRound)
+  const counts = {}; for (const c of G.levee) counts[c.suit] = (counts[c.suit] || 0) + 1;
+  const max = Math.max(...Object.values(counts));
+  const top = Object.keys(counts).filter(k => counts[k] === max);
+  G.favor = new Set(); G.stage = { mode: "levee" }; render();
+  log(`Round ${G.round} · La Muestra (${n} card${n === 1 ? "" : "s"}${n < RULES.LEVEE_SIZE ? ", partial" : ""}): ${G.levee.map(c => ctxt(c)).join(" ")}`, "sys");
+  await wait(1100, tok);
+  if (G.reserve.length === 0) return;
+  if (G.levee.length > 1 && max === 1) {
+    log(`Carta Blanca: every card is a different suit. ${Nm(P(opener))} ${P(opener).human ? "name" : "names"} the Favor.`);
+    const s = await nameFavor(opener, "Carta Blanca: every card in La Muestra is a different suit. Name the Favor for this round.", tok);
+    G.favor = new Set([s]); G.favorNote = `Named by ${nm(P(opener))} (Carta Blanca)`;
+  } else {
+    G.favor = new Set(top);
+    G.favorNote = top.length > 1 ? `Tied at ${max} each, shared` : `${max} in La Muestra`;
+  }
+  log(`Favor this round: ${[...G.favor].map(suitTxt).join(" + ")}${G.favor.size > 1 ? " (shared)" : ""}.`, "sys");
+  render(); await wait(700, tok);
+}
+
+function eligible(ch, dueled) {
+  const others = alive().filter(p => p.idx !== ch);
+  if (!dueled.size) return others;                      // the round's opener challenges anyone
+  return others.filter(p => !dueled.has(p.idx));        // after that: fresh opponents only
+}
+async function chooseOpponent(ch, dueled, tok) {
+  const cands = eligible(ch, dueled);
+  if (cands.length === 1) return cands[0].idx;
+  if (P(ch).human) {
+    G.stage = { mode: "idle", text: dueled.size ? "You hold the field." : "You open the round." }; render();
+    return await ask("opponent", { cands: cands.map(p => p.idx), fresh: dueled.size > 0 }, tok);
+  }
+  const min = Math.min(...cands.map(p => p.hand.length));
+  const o = pick(cands.filter(p => p.hand.length === min)).idx;
+  return o;
+}
+
+async function nameFavor(pi, why, tok) {
+  if (P(pi).human) return await ask("favor", { why }, tok);
+  return aiFavor(P(pi));
+}
+
+/* --------------- one duel --------------- */
+function resolvePass(ca, cb) {
+  const fa = isFav(ca), fb = isFav(cb);
+  if (fa && !fb) return { w: "a", why: "fav" };
+  if (fb && !fa) return { w: "b", why: "fav" };
+  if (ca.rank > cb.rank) return { w: "a", why: fa ? "bothfav" : "rank" };
+  if (cb.rank > ca.rank) return { w: "b", why: fa ? "bothfav" : "rank" };
+  return { w: null, why: "clash" };
+}
+const WHY = { fav: "Favored wins outright", bothfav: "both Favored, higher rank", rank: "higher rank" };
+
+async function duel(ai, bi, bestOf, tok) {
+  const a = P(ai), b = P(bi), human = a.human || b.human, nq = G.phase === "nq";
+  const need = Math.ceil(bestOf / 2);
+  G.duel = { a: ai, b: bi, wins: { [ai]: 0, [bi]: 0 }, bestOf, pass: 1, show: null, foot: null };
+  G.stage = { mode: "duel" };
+  const label = nq ? `Sin Cuartel round ${G.round}, duel ${G.duelNo}` : `Round ${G.round}, duel ${G.duelNo} of ${G.duelsInRound}`;
+  log(`${label}: ${Nm(a)} ${a.human ? "challenge" : "challenges"} ${nm(b)} (best of ${bestOf}).`, "dim");
+  render();
+  if (!human) await wait(800, tok);
+  const summary = [];
+  let winner = null, loser = null, reason = "";
+  while (G.duel.wins[ai] < need && G.duel.wins[bi] < need) {
+    if (nq) { pickUp(a); pickUp(b); }
+    const aOut = a.hand.length === 0, bOut = b.hand.length === 0;
+    if (aOut || bOut) {
+      loser = aOut ? ai : bi; winner = loser === ai ? bi : ai; // both out: challenger (a) loses
+      reason = `${Nm(P(loser))} ${P(loser).human ? "have" : "has"} no card to play and ${P(loser).human ? "lose" : "loses"} the duel.`;
+      log(reason, "sys"); break;
+    }
+    G.duel.show = null; G.duel.foot = null;
+    if (!human) { G.duel.facedown = true; G.duel.foot = { cls: "", html: "Both choose face down…" }; render(); await wait(750, tok); G.duel.facedown = false; G.duel.foot = null; }
+    render();
+    const ca = await chooseCard(a, b, tok), cb = await chooseCard(b, a, tok);
+    a.hand.splice(a.hand.indexOf(ca), 1); b.hand.splice(b.hand.indexOf(cb), 1);
+    const r = resolvePass(ca, cb);
+    const passNo = G.duel.pass;
+    G.duel.show = { [ai]: ca, [bi]: cb, flip: true }; G.duel.shownPass = passNo; /* header names the pass on screen */
+    if (r.w === null) {
+      G.fallen.push(ca, cb);
+      const t = `Pass ${passNo} · Clash: ${poss(a)} ${ctxt(ca, isFav(ca))} meets ${poss(b)} ${ctxt(cb, isFav(cb))}. Both go to Los Caídos; refight.`;
+      if (human) { G.duel.foot = { cls: "clash", html: "Clash! Both cards fall. Refight the pass." }; log(t); render(); await wait(1500, tok); }
+      else { summary.push(`clash ${ctxt(ca)}=${ctxt(cb)}`); G.duel.foot = { cls: "clash", html: "Clash! Both cards fall. Refight the pass." }; render(); await wait(1600, tok); } /* bot duels play out at a readable pace */
+      continue;
+    }
+    const W = r.w === "a" ? a : b, L = r.w === "a" ? b : a, wc = r.w === "a" ? ca : cb, lc = r.w === "a" ? cb : ca;
+    W.captured.push(ca, cb);   // both phases: the pass winner captures both cards into their pile
+    G.duel.wins[W.idx]++; G.duel.pass++;
+    const line = `${Poss(W)} ${ctxt(wc, isFav(wc))} beats ${poss(L)} ${ctxt(lc, isFav(lc))} — ${WHY[r.why]}.`;
+    if (human) {
+      log(`Pass ${passNo} · ${line} ` + `${Nm(W)} ${W.human ? "capture" : "captures"} both into ${W.human ? "your" : "their"} pile.`);
+      G.duel.foot = { cls: W.human ? "win" : "lose", html: `${W.human ? "You win" : W.name + " wins"} pass ${passNo}: ${WHY[r.why]}.` };
+      render(); await wait(1700, tok);
+    } else { summary.push(`${ctxt(wc, isFav(wc))}>${ctxt(lc, isFav(lc))}`); G.duel.foot = { cls: "", html: `${esc(W.name)} wins pass ${passNo}: ${WHY[r.why]}.` }; render(); await wait(1900, tok); }
+  }
+  if (winner === null) { winner = G.duel.wins[ai] >= need ? ai : bi; loser = winner === ai ? bi : ai; }
+  const W = P(winner), L = P(loser);
+  const score = `${G.duel.wins[winner]}–${G.duel.wins[loser]}`;
+  if (human) log(`${Nm(W)} ${W.human ? "win" : "wins"} the duel ${score}.`, "sys");
+  else log(`${W.name} beat ${L.name} ${score}: ${summary.join(", ") || "no passes played"}.`);
+  if (nq) {
+    for (const X of [L, W]) {
+      pickUp(X);
+      if (X.hand.length === 0 && X.captured.length === 0 && X.alive) { X.alive = false; G.fallen.push(...X.captured); log(`${Nm(X)} ${X.human ? "have" : "has"} no hand and no pile left and ${X.human ? "are" : "is"} out.`, "sys"); }
+    }
+    if (!alive().length) { W.alive = true; G.lastStand = W.idx; log(`Both duelists ran dry at once; ${nm(W)} won the duel and ${W.human ? "take" : "takes"} the game.`, "sys"); }
+  }
+  G.duel.foot = { cls: W.human ? "win" : (L.human ? "lose" : ""), html: `${Nm(W)} ${W.human ? "win" : "wins"} the duel ${score}.` };
+  render();
+  await wait(1300, tok);
+  G.duel = null; G.stage = { mode: "idle" };
+  return { winner, loser };
+}
+
+/* Sin Cuartel: an empty hand picks up its captured pile. */
+function pickUp(p) {
+  if (G.phase !== "nq" || !p.alive || p.hand.length || !p.captured.length) return;
+  p.hand = p.captured.splice(0);
+  log(`${Nm(p)} ${p.human ? "pick" : "picks"} up ${p.human ? "your" : "their"} captured pile (${p.hand.length} card${p.hand.length === 1 ? "" : "s"}) as a new hand.`, "dim");
+  render();
+}
+
+async function chooseCard(p, opp, tok) {
+  if (p.human) {
+    const id = await ask("card", { opp: opp.idx }, tok);
+    return p.hand.find(c => c.id === id);
+  }
+  return aiCard(p, opp);
+}
+
+function relief(order) {
+  const parts = [];
+  for (const i of order) {
+    const p = P(i); let n = 0;
+    while (p.hand.length < RULES.HAND_SIZE && G.reserve.length > 0) { p.hand.push(G.reserve.shift()); n++; }
+    if (n) parts.push(`${nm(p)} ${p.human ? "draw" : "draws"} ${n}`);
+    if (p.hand.length < RULES.HAND_SIZE) parts.push(`${nm(p)} ${p.human ? "stay" : "stays"} short at ${p.hand.length}`);
+  }
+  if (parts.length) log(`Relief: ${parts.join(", ")}. La Reserva: ${G.reserve.length}.`, "dim");
+}
+
+/* --------------- transition --------------- */
+async function transition(tok) {
+  endRound(); G.phase = "transition"; G.favor = new Set(); G.stage = { mode: "idle", text: "La Reserva has run dry. Choose your six champions." };
+  for (const p of G.players) { p.p1Captures = p.captured.length; p.pool = p.hand.concat(p.captured); }
+  log("Sin Cuartel begins. Everyone keeps six champions from hand + captures; the rest go to Los Caídos.", "sys");
+  render();
+  const h = me();
+  let mine;
+  if (h.pool.length <= RULES.DRAFT_SIZE) mine = h.pool.slice();
+  else { const ids = await ask("draft", {}, tok); mine = h.pool.filter(c => ids.includes(c.id)); }
+  for (const p of G.players) {
+    const keep = p.human ? mine : aiDraft(p.pool);
+    p.draft = keep.slice();
+    G.fallen.push(...p.pool.filter(c => !keep.includes(c)));
+    p.hand = keep.slice(); p.captured = [];
+    if (p.hand.length === 0) { p.alive = false; log(`${Nm(p)} ${p.human ? "have" : "has"} no cards to draft and ${p.human ? "are" : "is"} eliminated.`, "sys"); }
+  }
+  G.captains = []; G.leaders = [];
+  log(`Phase 1 captures: ${G.players.map(p => `${nm(p)} ${p.p1Captures}`).join(", ")}. Six champions each; every Refriega's Favor is flipped.`);
+  render();
+  await ask("transition", {}, tok);
+}
+
+/* --------------- Sin Cuartel --------------- */
+async function meleeFavor(tok) {
+  {
+    if (!G.favorStack.length) {
+      G.favorStack = shuffle(G.fallen.splice(0));
+      log(`The new Reserve ran out; Los Caídos (${G.favorStack.length}) is reshuffled into a new one.`, "dim");
+    }
+    const c = G.favorStack.shift();
+    G.levee = [c]; G.favor = new Set([c.suit]);
+    G.favorNote = `Flipped from the new Reserve: ${RNAME(c.rank)} of ${SUIT[c.suit].name}`;
+    log(`Refriega ${G.round} · flip ${ctxt(c)} → Favor ${suitTxt(c.suit)}.`, "sys");
+  }
+  G.stage = { mode: "levee" }; render();
+  await wait(alive().some(p => p.human) ? 1200 : 500, tok);
+}
+
+async function noQuarter(tok, at) {
+  if (!at) {
+    G.phase = "nq"; G.round = 0; G.nqDuels = 0;
+    // The new Reserve: Los Caídos, shuffled face down. It only sets the Favor; nobody draws from it.
+    G.favorStack = shuffle(G.fallen.splice(0));
+    log(`Los Caídos (${G.favorStack.length} cards) is shuffled face down into the new Reserve. It only sets each Refriega's Favor.`, "sys");
+  }
+  render();
+  while (alive().length > 1) {
+    checkpoint("nq", null);
+    G.round++;
+    await meleeFavor(tok);
+    await melee(tok);
+    G.fallen.push(...G.levee); G.levee = [];
+    render();
+    if (++G.nqDuels >= RULES.NQ_SAFETY_CAP && alive().length > 1) {
+      const best = alive().sort((x, y) => (y.hand.length + y.captured.length) - (x.hand.length + x.captured.length))[0];
+      for (const p of alive()) if (p !== best) p.alive = false;
+      log(`Safety stop after ${G.nqDuels} Refriegas (app only, not a rule). ${Nm(best)} ${best.human ? "hold" : "holds"} the most cards.`, "sys");
+      break;
+    }
+  }
+}
+
+/* One Refriega: everyone still in plays one card face down; reveal together. */
+function meleeResolve(plays) {
+  // plays: [{ i, c }]. Returns { winner, fell: [entries that Clashed], order }.
+  const groups = new Map();
+  for (const e of plays) { const k = power(e.c); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
+  const keys = [...groups.keys()].sort((x, y) => y - x);
+  const fell = [];
+  for (const k of keys) { const g = groups.get(k); if (g.length === 1) return { winner: g[0], fell }; fell.push(g); }
+  return { winner: null, fell };
+}
+async function melee(tok) {
+  const ps = alive(), final = false, human = ps.some(p => p.human);
+  G.melee = { ps: ps.map(p => p.idx), show: null, foot: null, final, facedown: !human };
+  G.stage = { mode: "melee" }; render();
+  const lbl = `Refriega ${G.round}: ${ps.length} players`;
+  log(`${lbl}.`, "dim");
+  if (!human) await wait(800, tok);
+  const plays = [];
+  for (const p of ps) { if (!p.human) plays.push({ i: p.idx, c: aiMeleeCard(p, ps.length - 1) }); }
+  const h = ps.find(p => p.human);
+  if (h) { G.melee.facedown = false; render(); const id = await ask("card", { melee: true }, tok); plays.push({ i: h.idx, c: h.hand.find(c => c.id === id) }); }
+  else { await wait(700, tok); }
+  for (const e of plays) { const p = P(e.i); p.hand.splice(p.hand.indexOf(e.c), 1); }
+  G.melee.facedown = false;
+  G.melee.show = Object.fromEntries(plays.map(e => [e.i, e.c]));
+  const r = meleeResolve(plays);
+  const shown = ps.map(p => `${nm(p)} ${ctxt(G.melee.show[p.idx], isFav(G.melee.show[p.idx]))}`).join(", ");
+  const clashTxt = r.fell.map(g => `${g.map(e => ctxt(e.c)).join("=")} Clash`).join("; ");
+  let pot = plays.filter(e => !r.fell.some(g => g.includes(e)));
+  for (const g of r.fell) for (const e of g) G.fallen.push(e.c);
+  let line;
+  if (!r.winner) {
+    G.melee.foot = { cls: "clash", html: "Every card Clashes. All fall; nobody gains." };
+    line = `Refriega ${G.round} · ${shown}. ${clashTxt}: every card falls.`;
+  } else {
+    const W = P(r.winner.i);
+    const why = isFav(r.winner.c) ? (plays.filter(e => isFav(e.c)).length > 1 ? "highest Favored card" : "the only Favored card") : "highest rank";
+    W.hand.push(r.winner.c);   // Champions: the winner takes their own card back; everything else falls
+    const lost = pot.filter(e => e !== r.winner).map(e => e.c);
+    G.fallen.push(...lost);
+    G.melee.winner = W.idx;
+    const took = `${Nm(W)} ${W.human ? "take" : "takes"} ${W.human ? "your" : "their"} card back; ${lost.length} card${lost.length === 1 ? "" : "s"} to Los Caídos`;
+    G.melee.foot = { cls: W.human ? "win" : (h ? "lose" : ""), html: `${W.human ? "You win and keep your card" : esc(W.name) + " wins and keeps their card"}: ${why}${r.fell.length ? " (after a Clash)" : ""}.` };
+    line = `Refriega ${G.round} · ${shown}. ${clashTxt ? clashTxt + "; " : ""}${Poss(W)} ${ctxt(r.winner.c, isFav(r.winner.c))} wins (${why}). ${took}.`;
+  }
+  log(line);
+  render(); await wait(h ? 2200 : 1900, tok);
+  const out = ps.filter(p => p.hand.length === 0);
+  if (out.length === ps.length) {
+    G.shared = ps.map(p => p.idx);
+    log(`${ps.map(p => Nm(p)).join(" and ")} ran out in the same Refriega and share the win.`, "sys");
+  }
+  for (const p of out) { if (out.length < ps.length) { p.alive = false; log(`${Nm(p)} ${p.human ? "have" : "has"} no cards left and ${p.human ? "are" : "is"} out.`, "sys"); } }
+  if (out.length === ps.length) for (const p of ps) p.alive = false;
+  G.melee = null; G.stage = { mode: "idle" }; render();
+}
+
+function lsScore(ps) { const a = ps[0], b = ps[1]; return `${(G.ls && G.ls[a.idx]) || 0}–${(G.ls && G.ls[b.idx]) || 0}`; }
+function gameOver(tok) {
+  check(tok);
+  G.phase = "over"; G.stage = { mode: "idle" };
+  G.winners = G.shared && G.shared.length ? G.shared.slice() : alive().map(p => p.idx);
+  G.winner = G.winners.length === 1 ? G.winners[0] : null;
+  log(G.winners.length === 0 ? "Nobody is left holding cards." : G.winners.length > 1 ? `${G.winners.map(i => Nm(P(i))).join(" and ")} share the win!` : `${Nm(P(G.winner))} ${P(G.winner).human ? "win" : "wins"} the game!`, "sys");
+  render(); showGameOver(); matchOver();
+}
+
+/* ------------------------------ AI ------------------------------ */
+function unseenFor(p) {
+  const known = new Set(p.hand.map(c => c.id));
+  for (const c of G.fallen) known.add(c.id);
+  for (const c of G.levee) known.add(c.id);
+  if (G.favorStack) for (const c of G.favorStack) known.add(c.id); // was the public Fallen before the shuffle: not in anyone's hand
+  for (const q of G.players) for (const c of q.captured) known.add(c.id);
+  const all = []; for (const s of SUITS) for (let r = 2; r <= 14; r++) all.push({ suit: s.k, rank: r, id: SUITS.indexOf(s) * 13 + (r - 2) });
+  return all.filter(c => !known.has(c.id));
+}
+const power = c => (isFav(c) ? 100 : 0) + c.rank;
+function aiCard(p, opp) {
+  const hand = p.hand.slice().sort((x, y) => power(x) - power(y));
+  if (hand.length === 1) return hand[0];
+  const unseen = unseenFor(p);
+  const pw = c => { let w = 0; for (const u of unseen) { const r = resolvePass(c, u); if (r.w === "a") w++; } return unseen.length ? w / unseen.length : 0.5; };
+  const need = Math.ceil(G.duel.bestOf / 2);
+  const mustWin = G.duel.wins[opp.idx] >= need - 1;   // opponent is one pass from taking the duel
+  const thr = mustWin ? AI.MUST_WIN_CONFIDENT : AI.CONFIDENT;
+  const good = hand.filter(c => pw(c) >= thr);
+  if (good.length) return good[0];                    // cheapest card that should win
+  if (mustWin) return hand[hand.length - 1];          // all in
+  return hand[0];                                     // concede cheaply
+}
+function aiMeleeCard(p, k) {
+  const hand = p.hand.slice().sort((x, y) => power(x) - power(y));
+  if (hand.length === 1) return hand[0];
+  const unseen = unseenFor(p);
+  const pw = c => { let w = 0; for (const u of unseen) if (power(c) > power(u)) w++; return unseen.length ? Math.pow(w / unseen.length, k) : 1; };
+  const good = hand.filter(c => pw(c) >= AI.CONFIDENT);
+  return good.length ? good[0] : hand[0];   // cheapest card that should win, else concede cheaply
+}
+function aiFavor(p) {
+  const by = {}; for (const c of p.hand) { by[c.suit] = by[c.suit] || { n: 0, s: 0 }; by[c.suit].n++; by[c.suit].s += c.rank; }
+  const ks = Object.keys(by); if (!ks.length) return pick(SUITS).k;
+  ks.sort((x, y) => by[y].n - by[x].n || by[y].s - by[x].s); return ks[0];
+}
+function aiDraft(pool) {
+  const left = pool.slice(), keep = [], suits = new Set();
+  while (keep.length < RULES.DRAFT_SIZE && left.length) {
+    let bi = 0, bs = -1;
+    left.forEach((c, i) => { const s = c.rank + (suits.has(c.suit) ? 0 : AI.DRAFT_SUIT_BONUS); if (s > bs) { bs = s; bi = i; } });
+    const c = left.splice(bi, 1)[0]; keep.push(c); suits.add(c.suit);
+  }
+  return keep;
+}
+
+/* ------------------------------ rendering ------------------------------ */
+function cardHTML(c, o = {}) {
+  if (o.back) return `<div class="card back ${o.size || ""}"><div class="face"><img src="cards/back.svg" alt="Face-down card"></div><span class="badge blk">Ready</span></div>`;
+  if (!c) return `<div class="card slot ${o.size || ""}"><div class="face"></div></div>`;
+  const s = SUIT[c.suit], fav = o.fav ?? (G && G.favor.has(c.suit));
+  const tag = o.button ? "button" : "div";
+  return `<${tag} class="card ${o.size || ""} ${fav ? "fav" : ""} ${o.sel ? "sel" : ""} ${o.dim ? "dim" : ""} ${o.flip ? "flip" : ""}" data-cid="${c.id}" ${o.button ? `type="button" data-card="${c.id}" aria-pressed="${o.sel ? "true" : "false"}"` : ""} aria-label="${RNAME(c.rank)} of ${s.name}${fav ? ", Favored" : ""}">
+    <div class="face"><img src="${fileFor(c)}" alt="" onerror="this.closest('.card').classList.add('fallback')"><div class="fb ${s.red ? "red" : ""}"><span>${RL(c.rank)}</span><img src="${ICON_URL[c.suit]}" alt=""></div></div>
+    <span class="badge ${s.red ? "red" : "blk"}">${RL(c.rank)}<img src="${ICON_URL[c.suit]}" alt=""></span></${tag}>`;
+}
+
+function render() {
+  if (!G) return;
+  const ph = G.phase === "p1" ? `The Duels · Round ${G.round || 1}` : G.phase === "transition" ? "Your Champions" : G.phase === "nq" ? `Sin Cuartel · Refriega ${G.round || 1}` : "Game over";
+  $("phase").textContent = ph;
+  $("favor").innerHTML = `<span class="lbl">FAVOR</span><span class="suits">${G.favor.size ? [...G.favor].map(k => `<span class="fs" style="color:${SUIT[k].red ? "#ff6b83" : "var(--ink)"}"><img src="${ICON_URL[k]}" alt="" width="18" height="18">${SUIT[k].name}</span>`).join("") : `<span class="none">${G.phase === "transition" ? "Set after champions are chosen" : "Not set"}</span>`}</span>`;
+  $("favor").title = G.favorNote || "";
+  $("reserve").innerHTML = G.phase === "nq" || G.phase === "over" && G.favorStack ? `<b>${G.favorStack.length}</b><span>New Reserve</span>` : `<b>${G.reserve.length}</b><span>La Reserva</span>`;
+  $("fallen").innerHTML = `<b>${G.fallen.length}</b><span>Los Caídos</span>`;
+  // players
+  const inDuel = G.duel ? [G.duel.a, G.duel.b] : G.melee ? G.melee.ps : [];
+  const roleOf = i => G.duel ? (G.duel.a === i ? "Challenger" : "Defender") : G.melee ? (G.melee.winner === i ? "Wins" : "In La Refriega") : "";
+  const n = G.players.length, nq = G.phase === "transition" || G.phase === "nq" || G.phase === "over";
+  $("seats").innerHTML = G.players.map(p => TableUI.seat({ a: TableUI.angle(p.idx, n), me: p.human, name: p.name + (G.leaders.includes(p.idx) && G.phase !== "p1" ? " ♛" : ""), init: p.name.charAt(0), red: p.idx % 2 === 1,
+      stat: `${p.hand.length}<small class="tsub"> hand</small>`, sub: nq ? (p.alive ? "Champions" : "") : `Pile <b>${p.captured.length}</b>`, backs: p.alive ? p.hand.length : 0,
+      tag: inDuel.includes(p.idx) ? roleOf(p.idx) : (p.alive || (G.winners || []).includes(p.idx) ? "" : "Out"), tagCls: p.alive ? "" : "bad",
+      turn: inDuel.includes(p.idx), out: !p.alive, attrs: `data-player="${p.idx}" title="View ${esc(p.name)}'s captured pile"` })).join("");
+  { const m = me(); $("mine").className = "tme" + (inDuel.includes(m.idx) ? " turn" : "");
+    $("mine").innerHTML = `<span class="tav">Y</span><span class="tn">You${G.leaders.includes(m.idx) && G.phase !== "p1" ? " ♛" : ""}</span><span class="tx">Hand <b>${m.hand.length}</b>${nq ? "" : ` · Pile <b>${m.captured.length}</b>`}</span>${inDuel.includes(m.idx) ? `<span class="ttag" style="position:static;transform:none">${roleOf(m.idx)}</span>` : ""}`; }
+  renderStage(); renderPrompt(); renderHand(); renderLog();
+}
+
+function renderStage() {
+  const st = $("stage");
+  if (G.duel) {
+    const d = G.duel, a = P(d.a), b = P(d.b);
+    const need = Math.ceil(d.bestOf / 2);
+    const pips = i => `<span class="pips">${Array.from({ length: need }, (_, k) => `<i class="${k < d.wins[i] ? "on" : ""}"></i>`).join("")}</span>`;
+    const humanSide = a.human ? d.a : b.human ? d.b : null;
+    const order = humanSide === d.a ? [d.b, d.a] : [d.a, d.b]; // human on the right
+    const awaiting = G.pending && G.pending.kind === "card";
+    const slot = i => d.show ? cardHTML(d.show[i], { size: "big", flip: true }) : ((d.facedown || (awaiting && !P(i).human)) ? cardHTML(null, { back: true, size: "big" }) : cardHTML(null, { size: "big" }));
+    const passLbl = G.phase === "nq" ? "Single pass" : `Pass ${Math.min(d.show && d.shownPass ? d.shownPass : d.pass, d.bestOf)} · best of ${d.bestOf}`;
+    st.innerHTML = `<div class="stage-head"><span><b>${esc(a.name)}</b> vs <b>${esc(b.name)}</b></span><span class="sh">${G.phase === "nq" ? `Round ${G.round} · duel ${G.duelNo} · ` : `Duel ${G.duelNo} of ${G.duelsInRound} · `}${passLbl}</span></div>
+      <div class="stage-body">${order.map((i, k) => `${k ? '<span class="vs">vs</span>' : ""}<div class="side"><span class="who">${esc(P(i).name)}</span>${pips(i)}${slot(i)}</div>`).join("")}</div>
+      <div class="stage-foot ${d.foot ? d.foot.cls : ""}">${d.foot ? d.foot.html : (awaiting ? "Both choose face down, then reveal." : (humanSide === null ? "Bots dueling…" : "&nbsp;"))}</div>`;
+    return;
+  }
+  if (G.melee) {
+    const m = G.melee, awaiting = G.pending && G.pending.kind === "card";
+    const order = m.ps.slice().sort((x, y) => (P(x).human) - (P(y).human)); // you on the right
+    const slot = i => m.show ? cardHTML(m.show[i], { size: "big", flip: true, dim: m.winner != null && m.winner !== i }) : ((m.facedown || (awaiting && !P(i).human)) ? cardHTML(null, { back: true, size: "big" }) : cardHTML(null, { size: "big" }));
+    st.innerHTML = `<div class="stage-head"><span><b>${m.final ? "Last Stand" : "La Refriega"}</b> · ${m.final ? lsScore(m.ps.map(P)) : m.ps.length + " blades"}</span><span class="sh">Refriega ${G.round} · winner keeps their card</span></div>
+      <div class="stage-body melee" style="--cols:${m.ps.length <= 3 ? m.ps.length : 3};--mw:${m.ps.length <= 2 ? 84 : m.ps.length <= 3 ? 64 : 50}px">${order.map(i => `<div class="side"><span class="who">${esc(P(i).name)}</span>${slot(i)}</div>`).join("")}</div>
+      <div class="stage-foot ${m.foot ? m.foot.cls : ""}">${m.foot ? m.foot.html : (awaiting ? "Everyone chooses face down, then all reveal." : "Blades drawn…")}</div>`;
+    return;
+  }
+  if (G.stage.mode === "levee" || (G.phase === "p1" && G.levee.length)) {
+    const nqL = G.phase === "nq";
+    st.innerHTML = `<div class="stage-head"><span><b>${nqL ? "Refriega Favor" : "La Muestra"}</b> · ${nqL ? "Refriega " : "round "}${G.round}</span><span>${nqL ? "Holds for this Refriega" : G.levee.length + " on the table until round end"}</span></div>
+      <div class="stage-body"><div class="levee">${G.levee.length ? G.levee.map(c => cardHTML(c, { size: "mini" })).join("") : `<div class="idle">Flipping…</div>`}</div></div>
+      <div class="stage-foot">${G.favor.size ? `Favor: ${[...G.favor].map(k => SUIT[k].name).join(" + ")} · ${esc(G.favorNote)}` : "Counting suits…"}</div>`;
+    return;
+  }
+  let body = "";
+  if (G.phase === "over") body = `<strong>${winText()}</strong>.<br>Open the menu to play again.`;
+  else if (G.phase === "transition") body = `<strong>La Reserva has run dry.</strong><br>Choose your six champions.`;
+  else body = esc(G.stage.text || "…");
+  st.innerHTML = `<div class="stage-head"><span><b>${G.phase === "nq" ? "Sin Cuartel" : "Table"}</b></span><span></span></div><div class="stage-body"><div class="idle">${body}</div></div><div class="stage-foot"></div>`;
+}
+
+function winText() {
+  const ws = G.winners || [];
+  if (!ws.length) return "No winner";
+  if (ws.length > 1) return ws.map(i => esc(P(i).name)).join(" & ") + " share the win";
+  return P(ws[0]).human ? "You won" : esc(P(ws[0]).name) + " won";
+}
+function renderPrompt() {
+  const el = $("prompt"), p = G.pending;
+  if (!p) { el.innerHTML = G.phase === "over" ? `<div class="row"><button class="btn primary" data-act="again">Play again (${G.players.length} players)</button><button class="btn" data-act="setup">New setup</button></div>` : ""; return; }
+  if (p.kind === "card") {
+    const c = G.sel != null ? me().hand.find(x => x.id === G.sel) : null;
+    const ops = p.data.melee ? alive().filter(q => !q.human) : [P(p.data.opp)];
+    const peek = settings.peek ? ops.map(op => `<div class="msg peek">Peek · ${esc(op.name)} holds: ${sortCards(op.hand).map(x => ctxt(x, isFav(x))).join(" ")}</div>`).join("") : "";
+    const head = p.data.melee ? (G.melee && G.melee.final ? `Last Stand vs <b>${esc(ops[0].name)}</b>` : `Refriega vs <b>${ops.map(o => esc(o.name)).join(", ")}</b>`) : `Pass ${G.duel.pass} vs <b>${esc(ops[0].name)}</b>`;
+    el.innerHTML = `<div class="msg">${head}: tap a card, then Play.</div>${peek}
+      <div class="row"><button class="btn primary" data-act="play" ${c ? "" : "disabled"}>${c ? `Play ${RL(c.rank)} of ${SUIT[c.suit].name}` : "Choose a card"}</button></div>`;
+  } else if (p.kind === "opponent") {
+    el.innerHTML = `<div class="msg">${p.data.fresh ? "<b>You hold the field.</b> Challenge a player who hasn't dueled this round:" : "<b>You open the round.</b> Challenge anyone:"}</div>
+      <div class="row">${p.data.cands.map(i => `<button class="btn" data-opp="${i}">${esc(P(i).name)} <small>hand ${P(i).hand.length} · pile ${P(i).captured.length}</small></button>`).join("")}</div>`;
+  } else if (p.kind === "favor") {
+    const cnt = k => me().hand.filter(c => c.suit === k).length;
+    el.innerHTML = `<div class="msg"><b>Name the Favor.</b> ${esc(p.data.why)}</div>
+      <div class="row">${SUITS.map(s => `<button class="btn" data-favor="${s.k}"><img src="${ICON_URL[s.k]}" alt="">${s.name} <small>${cnt(s.k)} in hand</small></button>`).join("")}</div>`;
+  } else if (p.kind === "draft") { el.innerHTML = `<div class="msg"><b>Choose your six champions.</b></div><div class="row"><button class="btn primary" data-act="opendraft">Choose champions</button></div>`; if ($("overlay").hidden) showDraft(); }
+  else if (p.kind === "transition") { el.innerHTML = `<div class="row"><button class="btn primary" data-act="opentrans">Captures &amp; champions</button></div>`; if ($("overlay").hidden) showTransition(); }
+}
+
+function renderHand() {
+  const h = me(); const sorted = h.hand.slice().sort((x, y) => (G.favor.has(y.suit) - G.favor.has(x.suit)) || SUITS.findIndex(s => s.k === x.suit) - SUITS.findIndex(s => s.k === y.suit) || x.rank - y.rank);
+  const selectable = G.pending && G.pending.kind === "card";
+  $("hand").innerHTML = h.hand.length ? sorted.map(c => cardHTML(c, { button: selectable, sel: G.sel === c.id })).join("") : `<div class="hand-empty">${h.alive ? "No cards." : "You are out of the game."}</div>`;
+}
+
+let logTall = false;
+function renderLog() {
+  if (!G) return;
+  const el = $("log");
+  el.innerHTML = G.log.slice(-300).map(l => `<p class="${l.cls}">${l.html}</p>`).join("");
+  el.scrollTop = el.scrollHeight;
+}
+
+/* ------------------------------ sheets ------------------------------ */
+let SHEET = null;
+function openSheet(html, kind = "info") { SHEET = kind; $("sheet").innerHTML = html; $("overlay").hidden = false; $("sheet").scrollTop = 0; }
+function closeSheet() { SHEET = null; $("overlay").hidden = true; $("sheet").innerHTML = ""; }
+const sortCards = cs => cs.slice().sort((x, y) => SUITS.findIndex(s => s.k === x.suit) - SUITS.findIndex(s => s.k === y.suit) || y.rank - x.rank);
+
+/* ---------- save & resume (at the start of the current round), game timer, results (ux.js) ---------- */
+let KIT = null, CHECK = null;
+const TIPS = [
+  ["Goal", "Be the last player still holding cards."],
+  ["Duels", "Each pass, both duelists play one card. A Favored card wins; otherwise the higher rank wins. The winner captures both cards. Same rank with no Favor edge is El Choque: both fall."],
+  ["Favor", "La Muestra sets each round's Favor: the suit that shows most. A Favored card beats any card that isn't Favored."],
+  ["Sin Cuartel", "When La Reserva runs dry, keep your best six: your champions. Then everyone plays a card at once in La Refriega."],
+  ["Champions", "Win La Refriega and your card comes back to your hand. Every other card falls. Run out of cards and you're out."],
+  ["Spend wisely", "Can't win this Refriega? Throw your worst card and save your champions."],
+];
+const SETS = (k, v) => v instanceof Set ? { __set: [...v] } : v;
+function checkpoint(phase, opener) {
+  try { const g = JSON.parse(JSON.stringify({ ...G, pending: null, sel: null, duel: null, melee: null, duelPreview: null, log: G.log.slice(-80) }, SETS)); CHECK = { G: g, at: { phase, opener } }; KIT && KIT.saveNow(); } catch (e) { CHECK = null; }
+}
+function matchOver() {
+  if (!KIT) return; CHECK = null; const w = G.winner == null ? null : P(G.winner), ws = G.winners || [];
+  const won = !!(w && w.human), shared = ws.length > 1, inShare = shared && ws.some(i => P(i).human);
+  KIT.matchOver({ won: won || inShare, title: won ? "Six lives. Yours is the last." : inShare ? "The last blades fell together. You share the win." : shared ? `${ws.map(i => P(i).name).join(" & ")} share the win.` : w ? `${w.name} is the last one standing.` : "Nobody is left holding cards.",
+    sub: `${G.players.length} players · ${G.players.map(p => `${Nm(p)} ${p.p1Captures || 0}`).join(" · ")} captured`,
+    stats: [["Captures", String(me().p1Captures || 0)], ["Players", String(G.players.length)]],
+    actions: [{ label: "View table" }, { label: "Play again", primary: true, fn: () => newGame(G.players.length) }], delay: 600 });
+}
+function resumeSaved() {
+  const d = KIT && KIT.load(); if (!d || !d.G || !d.at || !Array.isArray(d.G.players)) return false;
+  TOKEN++; G = d.G; G.tok = TOKEN; G.pending = null; G.hold = false; G.stage = { mode: "idle" };
+  if (!(G.favor instanceof Set)) G.favor = new Set(G.favor && G.favor.__set ? G.favor.__set : []);
+  settings.players = G.players.length; CHECK = { G: JSON.parse(JSON.stringify(d.G, SETS)), at: d.at };
+  KIT.restoreTimer(d);
+  log("Welcome back. The game picks up at the start of the round you were playing.", "sys");
+  render();
+  run(G.tok, d.at).catch(e => { if (!(e instanceof Cancelled)) { console.error(e); log("Error: " + esc(e.message), "sys"); } });
+  return true;
+}
+function showSetup() {
+  openSheet(`<h2>Seis Vidas</h2><p class="note">Playtest build: fresh opponents each round in Phase 1. When La Reserva runs out, Sin Cuartel is fought in Refriegas: the winner keeps their own card, and the last player holding cards wins.</p>
+    <h3>Players at the table</h3><div class="seg" id="pc">${[2, 3, 4, 5, 6].map(n => `<button class="btn" data-pc="${n}" aria-pressed="${n === settings.players}">${n}</button>`).join("")}</div>
+    <p class="note">You plus ${settings.players - 1} bot${settings.players === 2 ? "" : "s"}.</p>
+    <div class="row"><button class="btn primary" data-act="start">Deal the cards</button><a class="btn" href="index.html">Six Suits home</a></div>`, "setup");
+}
+function showGameOver() {
+  const w = G.winner == null ? null : P(G.winner);
+  openSheet(`<h2>Game over</h2><div class="winner">${winText()}</div>
+    ${transTable()}
+    <div class="row"><button class="btn primary" data-act="again">Play again (${G.players.length} players)</button><button class="btn" data-act="setup">New setup</button><button class="btn" data-act="drafts">Bot champions</button><button class="btn" data-act="close">View table</button></div>`, "over");
+}
+function transTable() {
+  return `<table class="t"><thead><tr><th>Player</th><th>Duel captures</th><th>Champions</th><th>Now holds</th></tr></thead><tbody>
+    ${G.players.map(p => `<tr class="${G.leaders.includes(p.idx) ? "lead" : ""}"><td>${esc(p.name)}${G.leaders.includes(p.idx) ? " ♛" : ""}</td><td>${p.p1Captures}</td><td>${p.draft ? p.draft.length : "–"}</td><td>${p.alive || (G.winners || []).includes(p.idx) ? p.hand.length + p.captured.length : "out"}</td></tr>`).join("")}</tbody></table>`;
+}
+function showTransition() {
+  openSheet(`<h2>Sin Cuartel</h2>
+    <p>La Reserva is empty. Every player kept their best ${RULES.DRAFT_SIZE} from hand + captures; everything else went to Los Caídos.</p>
+    ${transTable()}
+    <p class="note"><b>La Refriega.</b> Before each Refriega, one card is flipped from the new Reserve (Los Caídos, shuffled); its suit is the Favor. Everyone still in thrusts one card face down; all reveal together. The highest Favored card wins; with no Favored card, the highest rank. If the top cards tie, they Clash and fall, and the next-best card wins.</p>
+    <p class="note"><b>Champions.</b> The winner takes their own card back into their hand; every other card goes to Los Caídos. You're out when your hand is empty; the last player holding cards wins. If the last players run out in the same Refriega, they share the win.</p>
+    <div class="row"><button class="btn primary" data-act="transok">Draw blades</button><button class="btn" data-act="drafts">Show bot champions</button></div>`, "trans");
+}
+function showDrafts(back) {
+  openSheet(`<h2>Bot champions</h2><p class="note">What each bot kept at the transition (from hand + captures).</p>
+    ${G.players.filter(p => !p.human).map(p => `<h3>${esc(p.name)} · ${p.p1Captures} captures · kept ${p.draft ? p.draft.length : 0} of ${p.pool ? p.pool.length : 0}</h3><div class="grid">${p.draft ? sortCards(p.draft).map(c => cardHTML(c)).join("") : '<span class="note">Not chosen yet.</span>'}</div>`).join("")}
+    <div class="row"><button class="btn primary" data-act="${back || "close"}">Back</button></div>`);
+}
+function showDraft() {
+  const pool = sortCards(me().pool); const need = Math.min(RULES.DRAFT_SIZE, pool.length);
+  const chosen = G.draftSel || (G.draftSel = new Set());
+  openSheet(`<h2>Choose your six champions</h2>
+    <p>Pick your best ${need} from your hand and captured pile (${pool.length} cards). Everything you leave goes to Los Caídos. The Favor for Sin Cuartel isn't set yet.</p>
+    <div class="grid" id="draftgrid">${pool.map(c => cardHTML(c, { button: true, sel: chosen.has(c.id), fav: false })).join("")}</div>
+    <div class="row"><button class="btn primary" data-act="draftok" ${chosen.size === need ? "" : "disabled"}>Keep these ${chosen.size}/${need}</button><button class="btn" data-act="draftauto">Suggest</button></div>`, "draft");
+}
+function showPile(title, cards, note) {
+  openSheet(`<h2>${esc(title)}</h2><p class="note">${note}</p><div class="grid">${cards.length ? sortCards(cards).map(c => cardHTML(c)).join("") : '<span class="note">Empty.</span>'}</div><div class="row"><button class="btn primary" data-act="close">Close</button></div>`);
+}
+function showMenu() {
+  openSheet(`<h2>Menu</h2>
+    <div class="row"><button class="btn primary" data-act="again">Restart (${G ? G.players.length : settings.players} players)</button><button class="btn" data-act="setup">New setup</button>${G && G.players.some(p => p.draft) ? '<button class="btn" data-act="drafts">Bot champions</button>' : ""}</div>
+    <h3>Bot hands</h3><div class="seg"><button class="btn" data-act="peek" aria-pressed="${settings.peek}">${settings.peek ? "Showing bot hands" : "Hidden"}</button></div>
+    <p class="note">For balance checks. When on, bot hands show on the table during your duels and when you tap a player.</p>
+    ${window.SSound ? SSound.menuHTML() : ""}
+    <h3>Speed</h3><div class="seg">${[[1.6, "Slow"], [1, "Normal"], [0.35, "Fast"]].map(([v, l]) => `<button class="btn" data-speed="${v}" aria-pressed="${settings.speed === v}">${l}</button>`).join("")}</div>
+    <h3>Rules in this build</h3>
+    <dl class="kv"><dt>Hand size</dt><dd>${RULES.HAND_SIZE}</dd><dt>La Muestra</dt><dd>${RULES.LEVEE_SIZE} cards</dd><dt>Phase 1 duel</dt><dd>best of ${RULES.PHASE1_BEST_OF}</dd><dt>Sin Cuartel</dt><dd>Refriegas: everyone plays one card at once; tied top cards Clash and the next-best wins</dd><dt>Champions</dt><dd>the winner takes their own card back; every other card falls; out when your hand is empty</dd><dt>Sin Cuartel Favor</dt><dd>one flip from the new Reserve before every Refriega</dd><dt>Champions kept</dt><dd>${RULES.DRAFT_SIZE}</dd><dt>Phase 1 round</dt><dd>fresh opponents: players − 1 duels</dd><dt>First opener</dt><dd>dealer's left</dd></dl>
+    <h3>Assumptions</h3>
+    <ul class="assume">
+      <li>La Muestra stays on the table all round and goes to Los Caídos when the round ends.</li>
+      <li>Carta Blanca needs at least 2 revealed cards, all of different suits.</li>
+      <li>If La Muestra empties La Reserva, Phase 1 ends at once with no duels that round.</li>
+      <li>Relief order: challenger first, then defender.</li>
+      <li>The app picks a random dealer; seats run in player order.</li>
+      <li>Phase 1: if both duelists run out of cards at once, the challenger loses.</li>
+      <li>La Refriega card choices are simultaneous: bots choose before seeing yours.</li>
+    </ul>
+    ${KIT ? KIT.statsHTML() + KIT.tipsButton() : ""}
+    <div class="row"><button class="btn primary" data-act="close">Close</button></div>`);
+  window.SSound && SSound.bindMenu($("sheet"));
+}
+
+/* ------------------------------ events ------------------------------ */
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) { if (e.target === $("overlay") && SHEET === "info") closeSheet(); return; }
+  const d = t.dataset;
+  if (d.pc) { settings.players = +d.pc; showSetup(); return; }
+  if (d.speed) { settings.speed = +d.speed; saveSettings(); $("btnSpeed").textContent = { 1.6: "½×", 1: "1×", 0.35: "3×" }[settings.speed]; showMenu(); return; }
+  if (d.card && G && G.pending) {
+    const id = +d.card;
+    if (G.pending.kind === "card") { G.sel = G.sel === id ? null : id; render(); return; }
+    if (G.pending.kind === "draft") { const s = G.draftSel, need = Math.min(RULES.DRAFT_SIZE, me().pool.length); if (s.has(id)) s.delete(id); else if (s.size < need) s.add(id); showDraft(); return; }
+  }
+  if (d.opp && G.pending && G.pending.kind === "opponent") { answer(+d.opp); return; }
+  if (d.favor && G.pending && G.pending.kind === "favor") { answer(d.favor); return; }
+  if (d.player && G) { const p = P(+d.player);
+    if (settings.peek && !p.human && p.alive && G.phase !== "over") {
+      openSheet(`<h2>${esc(p.name)}</h2><p class="note">Peek mode: this bot's hand and captured pile.</p>
+        <h3>Hand · ${p.hand.length}</h3><div class="grid">${p.hand.length ? sortCards(p.hand).map(c => cardHTML(c)).join("") : '<span class="note">Empty.</span>'}</div>
+        ${G.phase === "p1" ? `<h3>Captured · ${p.captured.length}</h3><div class="grid">${p.captured.length ? sortCards(p.captured).map(c => cardHTML(c)).join("") : '<span class="note">Empty.</span>'}</div>` : ""}
+        <div class="row"><button class="btn primary" data-act="close">Close</button></div>`);
+      return; }
+    if (G.phase === "p1") showPile(`${p.name} · captured pile`, p.captured, `${p.captured.length} cards captured in Phase 1. These never enter the hand during Phase 1.`);
+    else if (G.phase === "nq") showPile(`${p.name} · hand`, p.human ? p.hand : [], p.human ? "Your champions. Win La Refriega and your card comes back; lose and it falls." : `${p.hand.length} cards in hand. Bot hands stay hidden (turn on Peek in the menu).`);
+    else showPile(`${p.name} · hand`, p.human ? p.hand : (G.phase === "over" ? p.draft || [] : []), p.human ? "Your current hand." : (G.phase === "over" ? "The six champions this bot kept." : `${p.p1Captures} Phase 1 captures. Bot hands stay hidden until the game ends (use Bot champions to see what they kept).`));
+    return; }
+  switch (d.act) {
+    case "start": newGame(settings.players); break;
+    case "again": newGame(G ? G.players.length : settings.players); break;
+    case "setup": showSetup(); break;
+    case "peek": settings.peek = !settings.peek; render(); showMenu(); break;
+    case "close": closeSheet(); if (G && G.pending && G.pending.kind === "draft") {} break;
+    case "play": if (G.sel != null) answer(G.sel); break;
+    case "opendraft": showDraft(); break;
+    case "draftauto": { const ids = aiDraft(me().pool).map(c => c.id); G.draftSel = new Set(ids); showDraft(); break; }
+    case "draftok": { const ids = [...G.draftSel]; G.draftSel = null; answer(ids); break; }
+    case "opentrans": showTransition(); break;
+    case "transok": answer(true); break;
+    case "drafts": showDrafts(G.pending && G.pending.kind === "transition" ? "opentrans" : (G.phase === "over" ? "gameover" : "close")); break;
+    case "gameover": showGameOver(); break;
+  }
+});
+$("btnMenu").onclick = showMenu;
+$("favor").onclick = () => G && showPile(G.phase === "nq" ? "Refriega Favor" : "La Muestra", G.levee, G.phase === "nq" ? `${esc(G.favorNote || "Not set yet")}. The Favor holds for this Refriega; a flipped card goes to Los Caídos when La Refriega ends. New Reserve: ${G.favorStack ? G.favorStack.length : 0} face down.` : G.levee.length ? `Round ${G.round}: these set the Favor (${esc(G.favorNote)}). They go to Los Caídos when the round ends.` : "No La Muestra on the table right now.");
+$("fallen").onclick = () => G && showPile("Los Caídos", G.fallen, `${G.fallen.length} cards, face up and open to all: La Muestra cards, Clashes${G.phase !== "p1" ? " and everything not kept as champions" : ""}.`);
+$("btnPause").onclick = () => { settings.paused = !settings.paused; $("btnPause").setAttribute("aria-pressed", settings.paused); $("btnPause").textContent = settings.paused ? "Resume" : "Pause"; };
+$("btnSpeed").textContent = { 1.6: "½×", 1: "1×", 0.35: "3×" }[settings.speed] || "1×";
+$("btnSpeed").onclick = () => { settings.speed = settings.speed === 1 ? 0.35 : settings.speed === 0.35 ? 1.6 : 1; saveSettings(); $("btnSpeed").textContent = { 1.6: "½×", 1: "1×", 0.35: "3×" }[settings.speed]; };
+$("btnLog").onclick = () => { logTall = !logTall; $("log").classList.toggle("tall", logTall); $("btnLog").textContent = logTall ? "Shrink" : "Expand"; };
+
+/* Open on a dealt 4-player table so the page shows a working game; the setup sheet sits on top. */
+newGame(settings.players, true);
+/* ---------- sounds and haptics (shared layer: sound.js) ---------- */
+(() => { if (!window.SSound) return; const S = SSound, n = m => Math.min(6, Math.max(1, +m || 1));
+  const you = t => /^You\b/.test(t);
+  S.after("waitHuman", () => S.buzz(12));   /* your turn */
+  S.after("ask", () => S.buzz(12));
+  S.after("answer", () => S.buzz(8));
+  S.onLog([
+    [/^New game/, () => { S.play("shuffle"); S.later(1300, () => S.play("deal", 8)); }],
+    [/reshuffled|shuffled face down/, () => S.play("shuffle")],
+    [/ (win|wins) the game/, (m, c, t) => { S.play(you(t) ? "win" : "slide"); if (you(t)) S.buzz(40); }],
+    [/^Pass \d+ · Clash/, () => { S.play("clash"); S.buzz(14); }],
+    [/^Refriega \d+ · .*Clash/, () => { S.play("clash"); S.buzz(14); S.later(260, () => S.play("sweep")); }],
+    [/^Refriega \d+ · .* wins \(/, (m, c, t) => { S.play("place"); S.later(220, () => S.play("sweep")); }],
+    [/share the win/, (m, c, t) => S.play("win")],
+    [/^Pass \d+ · /, (m, c, t) => { S.play("place"); S.later(220, () => S.play("sweep")); }],
+    [/ (win|wins) the duel/, (m, c, t) => { if (you(t)) { S.play("good"); S.buzz(25); } else S.play("slide"); }],
+    [/ beat .* \d+–\d+/, () => { S.play("place"); S.later(120, () => S.play("place")); }],
+    [/La Muestra|^Relief|flip /, () => S.play("flip")],
+    [/^Refriega \d+(:| · Last)/, () => S.play("knock")],
+    [/ (challenge|challenges) /, () => S.play("knock")],
+  ]);
+})();
+
+if (window.SUX) {
+  KIT = SUX.tableKit({ key: "seis-vidas", tips: TIPS, getState: () => CHECK && G && G.phase !== "over" ? CHECK : null });
+  SUX.motion({ root: "#app" });
+}
+if (!resumeSaved()) showSetup();
+</script>
+
+</body></html>

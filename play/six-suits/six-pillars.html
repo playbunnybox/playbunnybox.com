@@ -1,0 +1,725 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Six Pillars</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Limelight&display=swap">
+<style>
+/* One-screen card table, same black-lacquer Deco look as the Seis Vidas app so the ivory card art reads. Deliberately single dark theme. */
+:root {
+  --table: #0e0d0c; --panel: #1a1815; --panel-2: #24211c; --line: #3a352c;
+  --gold: #c59e59; --gold-soft: #8a7142; --ivory: #fbf5e5; --ink: #ece4d2; --muted: #a69b86;
+  --crimson: #c4223f; --crimson-deep: #9c0c29; --good: #7fb37a; --warn: #e0a43c;
+  --font-display: "Limelight", "Didot", "Bodoni 72", Georgia, serif;
+  --font-ui: "Josefin Sans", "Futura", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--table); color: var(--ink); font-family: var(--font-ui); font-size: 14px; overflow: hidden; }
+button { font-family: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#app { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; max-width: 720px; margin: 0 auto; box-sizing: border-box;
+  padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); padding-top: max(6px, env(safe-area-inset-top, 0px)); padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)); gap: 6px; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.brand h1 { font-family: var(--font-display); font-weight: 400; font-size: 20px; margin: 0; color: var(--gold); letter-spacing: .04em; white-space: nowrap; }
+.phase { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tools { display: flex; gap: 4px; }
+.tbtn { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; height: 30px; min-width: 34px; padding: 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+.statusbar { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.pile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 3px 10px; display: grid; justify-items: center; align-content: center; }
+.pile b { font-size: 18px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.pile span { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.pile.pot { border-color: var(--gold-soft); background: linear-gradient(90deg, rgba(197,158,89,.16), rgba(197,158,89,.04)); }
+.pile.pot b { color: var(--gold); }
+.players { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; }
+.players::-webkit-scrollbar { display: none; }
+.chip { flex: 1 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 7px; display: grid; gap: 1px; min-width: 60px; }
+.chip .nm { font-weight: 700; font-size: 13px; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+.chip .ct { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip .ct b { color: var(--ink); }
+.chip .tag { font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); white-space: nowrap; min-height: 11px; }
+.chip.me { border-color: var(--gold-soft); }
+.chip.turn { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.chip.out { opacity: .45; }
+.dbtn { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--ivory); color: #050403; font-size: 9px; font-weight: 700; }
+.stage { background: radial-gradient(120% 90% at 50% 0%, #1d1a15 0%, var(--table) 70%); border: 1px solid var(--line); border-radius: 10px; min-height: 0; display: grid; grid-template-rows: auto minmax(0,1fr) auto; overflow: hidden; }
+.stage-head { padding: 6px 10px; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.stage-head b { color: var(--ink); }
+.stage-body { padding: 6px 8px; min-height: 0; overflow-y: auto; }
+.stage-body.col { display: grid; align-content: start; gap: 5px; }
+.stage-foot { min-height: 20px; padding: 6px 10px; text-align: center; font-size: 13px; border-top: 1px solid var(--line); color: var(--muted); text-wrap: balance; }
+.stage-foot.win { color: var(--good); }
+.idle { color: var(--muted); text-align: center; padding: 12px; font-size: 13px; line-height: 1.5; display: grid; align-content: center; height: 100%; box-sizing: border-box; grid-row: 1 / -1; }
+.idle p { margin: 0 0 4px; } .idle strong { color: var(--gold); font-family: var(--font-display); font-weight: 400; font-size: 26px; }
+.opp { display: grid; grid-template-columns: 62px 1fr auto; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 7px; border: 1px solid transparent; }
+.opp.turn { border-color: var(--gold-soft); background: rgba(197,158,89,.06); }
+.opp.out { opacity: .45; }
+.onm { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.backs { display: flex; gap: 3px; }
+.backs i { width: 15px; height: 21px; border-radius: 2px; background: var(--crimson-deep); border: 1px solid var(--gold-soft); box-sizing: border-box; }
+.backs em, .mut, em { color: var(--muted); font-style: normal; font-size: 12px; }
+.ost { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.sd { padding: 5px 7px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); display: grid; gap: 4px; }
+.sd.win { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.sd.out { opacity: .55; }
+.sdh { display: flex; gap: 8px; align-items: baseline; }
+.sdh .hn { flex: 1; font-size: 12px; color: var(--ink); }
+.amt { color: var(--good); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cards { display: flex; flex-wrap: wrap; gap: 3px; }
+.ct2 { display: inline-flex; align-items: center; gap: 2px; padding: 2px 5px; border-radius: 4px; background: var(--ivory); font-weight: 700; font-size: 13px; line-height: 1; }
+.ct2 img { width: 11px; height: 11px; object-fit: contain; }
+.ct2.cr { color: var(--crimson-deep); } .ct2.cb { color: #050403; }
+.cards.mut .ct2, .mut .ct2 { opacity: .7; }
+.card { --w: 64px; position: relative; width: var(--w); flex: 0 0 auto; border: 0; padding: 0; background: none; display: grid; gap: 3px; justify-items: center; }
+.card .face { width: var(--w); aspect-ratio: 5 / 7; border-radius: calc(var(--w) * .07); background: var(--ivory); overflow: hidden; position: relative; box-shadow: 0 1px 0 rgba(0,0,0,.5), 0 3px 10px rgba(0,0,0,.45); transition: transform .12s; }
+.card .face img { width: 100%; height: 100%; display: block; }
+.card .fb { display: none; position: absolute; inset: 0; color: #050403; place-content: center; justify-items: center; gap: 4px; font-weight: 700; font-size: calc(var(--w) * .34); }
+.card .fb img { width: calc(var(--w) * .38); height: auto; }
+.card.fallback .face > img { display: none; } .card.fallback .fb { display: grid; }
+.card .fb.red { color: var(--crimson-deep); }
+.card .badge { font-weight: 700; font-size: 12px; line-height: 1; display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px; border-radius: 5px; background: var(--panel-2); }
+.card .badge img { width: 11px; height: 11px; object-fit: contain; }
+.card .badge.red { color: #ff6b83; } .card .badge.blk { color: var(--ink); }
+.card.sel .face { transform: translateY(-9px); box-shadow: 0 0 0 3px var(--gold), 0 10px 18px rgba(0,0,0,.6); }
+.card.sel .badge { background: var(--gold); color: #1a1408; }
+.card.dim { opacity: .45; }
+@media (prefers-reduced-motion: reduce) { .card .face { transition: none; } }
+.prompt { display: grid; gap: 6px; min-height: 44px; }
+.prompt .msg { font-size: 13px; line-height: 1.35; }
+.prompt .msg b { color: var(--gold); }
+.msg.peek { color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.btn { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 13px; font-weight: 700; font-size: 14px; min-height: 42px; display: inline-flex; align-items: center; gap: 6px; }
+.btn.primary { background: var(--gold); color: #1a1408; border-color: var(--gold); }
+.btn.sm { min-height: 34px; padding: 6px 10px; font-size: 13px; font-weight: 600; }
+.btn:disabled { opacity: .45; cursor: default; }
+.prompt .row .btn { flex: 1 1 0; justify-content: center; min-width: 0; }
+.hand { display: flex; gap: 5px; justify-content: center; padding: 12px 0 2px; }
+.hand .card { --w: min(92px, calc((100vw - 52px) / 6)); }
+.hand-empty { color: var(--muted); font-size: 13px; padding: 10px 2px; }
+.handlbl { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: -8px; }
+.handlbl b { color: var(--gold); letter-spacing: .06em; }
+.log { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; height: 74px; overflow-y: auto; padding: 5px 8px; font-size: 12px; line-height: 1.4; }
+.log.tall { height: 42dvh; }
+.log p { margin: 0 0 2px; }
+.log p.sys { color: var(--gold); } .log p.dim { color: var(--muted); } .log p.win { color: var(--good); } .log p.lose { color: #ff6b83; }
+.loghead { display: flex; justify-content: space-between; align-items: center; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.loghead button { background: none; border: 0; color: var(--gold); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; padding: 2px 0; }
+.overlay { position: fixed; inset: 0; background: rgba(5,4,3,.78); display: grid; place-items: end center; z-index: 20; padding: env(safe-area-inset-top, 0px) max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)); }
+.sheet { width: min(720px, 100%); box-sizing: border-box; max-height: 92dvh; overflow-y: auto; background: var(--panel); border: 1px solid var(--gold-soft); border-bottom: 0; border-radius: 14px 14px 0 0; padding: 14px 16px max(18px, env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+#statsWrap { display: grid; gap: 12px; }
+.sheethead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sheet h2 { font-family: var(--font-display); font-weight: 400; color: var(--gold); margin: 0; font-size: 22px; letter-spacing: .03em; }
+.sheet h3 { margin: 4px 0 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.sheet p { margin: 0; line-height: 1.5; max-width: 65ch; text-wrap: pretty; }
+.sheet .note { color: var(--muted); font-size: 13px; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg .btn[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.tscroll { overflow-x: auto; }
+table.t { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.t th, .t td { text-align: left; padding: 6px 5px; border-bottom: 1px solid var(--line); font-size: 13px; white-space: nowrap; }
+.t th { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.t tr.inv td:first-child { color: var(--warn); }
+.flag { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--warn); color: var(--warn); border-radius: 4px; padding: 1px 4px; margin-left: 4px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; margin: 0; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+ul.assume { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; line-height: 1.45; }
+.nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.num { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
+.num input { background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; color: var(--ink); font: inherit; font-size: 16px; padding: 7px 9px; }
+.ta { width: 100%; box-sizing: border-box; min-height: 260px; background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.4 ui-monospace, Menlo, monospace; padding: 8px; }
+details.hist { border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+details.hist summary { padding: 8px 10px; cursor: pointer; display: grid; gap: 2px; font-weight: 700; font-size: 13px; }
+details.hist summary .mut { font-weight: 400; }
+.hp { padding: 6px 10px; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+.hp.win .hph b { color: var(--gold); }
+.hph { display: flex; gap: 8px; font-size: 13px; align-items: baseline; } .hph span:not(.amt) { flex: 1; color: var(--muted); }
+.hp .amt { color: var(--good); }
+.hpl { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.hpl .lb { width: 46px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.acts { padding: 8px 10px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.5; color: var(--muted); }
+.sheet p, .idle p { text-wrap: pretty; }
+a.tbtn { display: inline-grid; place-items: center; text-decoration: none; color: inherit; box-sizing: border-box; }
+
+/* shared additions for the four new tables */
+.si { width: 13px; height: 13px; object-fit: contain; vertical-align: -2px; }
+.teamA { color: var(--gold); } .teamB { color: var(--ivory); } .teamC { color: #ff6b83; }
+.tagT { display: inline-grid; place-items: center; min-width: 15px; height: 15px; border-radius: 4px; font-size: 9px; font-weight: 700; border: 1px solid currentColor; padding: 0 2px; box-sizing: border-box; }
+.grid-bids { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.grid-bids .btn { min-height: 38px; padding: 4px 0; justify-content: center; }
+.statusbar.s4 { grid-template-columns: repeat(4, 1fr); }
+.pile.lead b { color: var(--gold); }
+.sheet ol, .sheet ul { margin: 0; padding-left: 20px; display: grid; gap: 5px; line-height: 1.45; font-size: 14px; max-width: 65ch; }
+.hand.wrap { flex-wrap: wrap; row-gap: 14px; padding-top: 12px; }
+.card.hl .face { box-shadow: 0 0 0 2px var(--gold-soft), 0 3px 10px rgba(0,0,0,.45); }
+.btn.gold-o { border-color: var(--gold-soft); color: var(--gold); }
+.pick6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pick6 .btn { justify-content: center; min-height: 52px; font-size: 15px; }
+.pick6 .btn img { width: 20px; height: 20px; }
+#app { align-content: start; }
+.hand.wrap { padding-top: 18px; }
+@media (max-width: 420px) { .brand h1 { font-size: 17px; } }
+
+body { overflow: auto; }
+#app.pillarsapp { height: auto; min-height: 100%; grid-template-rows: auto auto auto auto; --cw: min(72px, calc((min(100vw, 720px) - 20px - 8 * 4px) / 9)); --ch: calc(var(--cw) * 1.4); }
+.brand .phase { margin-left: 2px; }
+.bar { display: flex; gap: 6px; align-items: center; }
+.bar .info { flex: 1; text-align: center; font-size: 12px; text-wrap: balance; color: var(--muted); font-variant-numeric: tabular-nums; }
+.board { display: grid; gap: 24px; padding: 8px 0 30px; }
+.toprow, .cols { display: grid; grid-template-columns: repeat(9, var(--cw)); gap: 4px; justify-content: center; }
+.slot { position: relative; width: var(--cw); height: var(--ch); border-radius: calc(var(--cw) * .08); border: 1px dashed var(--line); box-sizing: border-box; display: grid; place-items: center; background: none; padding: 0; }
+.slot .ghost { width: 55%; opacity: .25; }
+.slot.pillar { border-style: solid; border-color: var(--gold-soft); background: rgba(197,158,89,.05); }
+.slot .cnt { position: absolute; bottom: -15px; left: 0; right: 0; text-align: center; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.col { position: relative; width: var(--cw); min-height: var(--ch); }
+.pc { position: absolute; left: 0; width: var(--cw); height: var(--ch); border-radius: calc(var(--cw) * .08); overflow: hidden; background: var(--ivory); box-shadow: 0 1px 0 rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.45); border: 0; padding: 0; display: block; }
+.pc img.f { width: 100%; height: 100%; display: block; }
+.pc .lab { position: absolute; top: 0; left: 0; right: 0; height: 30%; background: var(--ivory); display: flex; align-items: center; justify-content: center; gap: 2px; font-weight: 700; font-size: calc(var(--cw) * .34); line-height: 1; color: #050403; border-bottom: 1px solid rgba(5,4,3,.12); }
+.pc .lab.red { color: var(--crimson-deep); }
+.pc .lab img { width: calc(var(--cw) * .3); height: calc(var(--cw) * .3); object-fit: contain; }
+.pc.down { background: var(--crimson-deep); }
+.pc.sel { box-shadow: 0 0 0 3px var(--gold), 0 4px 12px rgba(0,0,0,.6); z-index: 5; }
+.pc.selrun { box-shadow: 0 0 0 2px var(--gold); }
+.target { box-shadow: 0 0 0 3px var(--good) !important; border-color: var(--good) !important; }
+.col.target { border-radius: 6px; }
+.msgline { margin: 0; min-height: 20px; text-align: center; color: var(--muted); font-size: 13px; }
+.msgline.win { color: var(--good); font-family: var(--font-display); font-size: 22px; }
+.wastefan { position: relative; width: var(--cw); height: var(--ch); }
+
+/* drag and drop */
+.board .pc:not(.down) { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.board .pc.dragsrc { visibility: hidden; }
+.dragghost { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; will-change: transform; }
+.dragghost .pc { position: absolute; box-shadow: 0 8px 22px rgba(0,0,0,.65); }
+.dragghost .pc.sel, .dragghost .pc.selrun { box-shadow: 0 8px 22px rgba(0,0,0,.65); }
+.dragghost.settle { transition: transform .14s ease-out; }
+.board.dragging .target { box-shadow: 0 0 0 2px rgba(127,179,122,.55) !important; border-color: rgba(127,179,122,.55) !important; }
+.board.dragging .snap { box-shadow: 0 0 0 3px var(--gold), 0 0 14px rgba(197,158,89,.55) !important; border-color: var(--gold) !important; }
+@media (prefers-reduced-motion: reduce) { .dragghost.settle { transition: none; } }
+
+/* hints */
+.board .hintsrc, .board .slot.hintdst, .board .col.hintdst { animation: hintpulse 1s ease-in-out 3; }
+.board .pc.hintsrc { box-shadow: 0 0 0 3px var(--gold), 0 0 16px rgba(197,158,89,.8) !important; z-index: 6; }
+.board .hintdst { box-shadow: 0 0 0 3px var(--gold), 0 0 16px rgba(197,158,89,.8) !important; border-color: var(--gold) !important; border-radius: 6px; }
+@keyframes hintpulse { 50% { filter: brightness(1.25); transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .board .hintsrc, .board .hintdst { animation: none; } }
+#btnHint b { color: var(--gold); font-variant-numeric: tabular-nums; }
+
+</style>
+<link rel="stylesheet" href="table.css"></head><body>
+<div id="app" class="pillarsapp tapp tsolo">
+  <header class="top">
+    <div class="brand"><h1>Six Pillars</h1></div>
+    <div class="tools">
+      <a class="tbtn" href="index.html" title="Six Suits home" aria-label="Six Suits home"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.8 1.5 7.4h2v6.8h3.6V10h1.8v4.2h3.6V7.4h2z" fill="currentColor"/></svg></a>
+      <button class="tbtn" id="btnStats">Stats</button>
+      <button class="tbtn" id="btnRules">Rules</button>
+      <button class="tbtn" id="btnMenu">Menu</button>
+    </div>
+  </header>
+  <section class="bar">
+    <button class="btn sm" id="btnUndo">Undo</button>
+    <button class="btn sm" id="btnHint" aria-label="Hint">Hint <b id="hintN">3</b></button>
+    <span class="info" id="info"></span>
+    <button class="btn sm" id="btnAuto" hidden>Auto-finish</button>
+    <button class="btn sm primary" id="btnNew">New deal</button>
+  </section>
+  <section class="tboard"><main class="board" id="board"></main><p class="msgline" id="msg" aria-live="polite"></p></section>
+</div>
+
+<div class="overlay" id="overlay" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<script src="sound.js"></script>
+<script src="ux.js"></script>
+<script>
+const ICONS = {"spades": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 136.0\"><g transform=\"translate(50 56) scale(1) translate(-50 -56)\"><path d=\"M 50 0 C 44 16 0 34 0 64 A 26 26 0 0 0 46 80.61 C 47 95 42 106 28 112 L 50 112 L 72 112 C 58 106 53 95 54 80.61 A 26 26 0 0 0 100 64 C 100 34 56 16 50 0 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 0 C 56 16 100 34 100 64 A 26 26 0 0 1 54 80.61 C 53 95 58 106 72 112 L 50 112 Z\" fill=\"#050403\"/><path d=\"M 50 0 C 44 16 0 34 0 64 A 26 26 0 0 0 46 80.61 C 47 95 42 106 28 112 L 50 112 Z\" fill=\"#2D2E33\"/></g></svg>", "hearts": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 126.0\"><g transform=\"translate(50 51) scale(1) translate(-50 -51)\"><path d=\"M 50 20 A 26 26 0 0 0 0 30 C 0 58 32 78 50 102 C 68 78 100 58 100 30 A 26 26 0 0 0 50 20 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 20 A 26 26 0 0 1 100 30 C 100 58 68 78 50 102 Z\" fill=\"#600517\"/><path d=\"M 50 20 A 26 26 0 0 0 0 30 C 0 58 32 78 50 102 Z\" fill=\"#9C0C29\"/></g></svg>", "diamonds": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 136.0\"><g transform=\"translate(50 56) scale(1) translate(-50 -56)\"><path d=\"M 50 0 Q 31 32 8 56 Q 31 80 50 112 Q 69 80 92 56 Q 69 32 50 0 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 0 Q 69 32 92 56 Q 69 80 50 112 Z\" fill=\"#600517\"/><path d=\"M 50 0 Q 31 32 8 56 Q 31 80 50 112 Z\" fill=\"#9C0C29\"/></g></svg>", "clubs": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 136.0\"><g transform=\"translate(50 56) scale(1) translate(-50 -56)\"><path d=\"M 50 1 A 25 25 0 0 0 27.62 37.14 A 25 25 0 1 0 44 78.25 C 46 96 41 106 28 112 L 50 112 L 72 112 C 59 106 54 96 56 78.25 A 25 25 0 1 0 72.38 37.14 A 25 25 0 0 0 50 1 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 1 A 25 25 0 0 1 72.38 37.14 A 25 25 0 1 1 56 78.25 C 54 96 59 106 72 112 L 50 112 Z\" fill=\"#050403\"/><path d=\"M 50 1 A 25 25 0 0 0 27.62 37.14 A 25 25 0 1 0 44 78.25 C 46 96 41 106 28 112 L 50 112 Z\" fill=\"#2D2E33\"/></g></svg>", "stars": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 130.7\"><g transform=\"translate(50 53.37) scale(1) translate(-50 -53.37)\"><path d=\"M 50 0 L 33.35 36.09 L -6.11 40.77 L 23.07 67.75 L 15.32 106.73 L 50 87.32 L 84.68 106.73 L 76.93 67.75 L 106.11 40.77 L 66.65 36.09 L 50 0 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 0 L 66.65 36.09 L 106.11 40.77 L 76.93 67.75 L 84.68 106.73 L 50 87.32 Z\" fill=\"#600517\"/><path d=\"M 50 0 L 33.35 36.09 L -6.11 40.77 L 23.07 67.75 L 15.32 106.73 L 50 87.32 Z\" fill=\"#9C0C29\"/></g></svg>", "horseshoes": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 126.0\"><g transform=\"translate(50 51) scale(1) translate(-50 -51)\"><path d=\"M 50 82 A 24 36 0 0 1 39.01 14 L 41.51 14 L 41.51 3 L 16.97 3 L 16.97 14 L 23.47 14 A 48 48 0 0 0 50 102 A 48 48 0 0 0 76.53 14 L 83.03 14 L 83.03 3 L 58.49 3 L 58.49 14 L 60.99 14 A 24 36 0 0 1 50 82 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 82 A 24 36 0 0 0 60.99 14 L 58.49 14 L 58.49 3 L 83.03 3 L 83.03 14 L 76.53 14 A 48 48 0 0 1 50 102 Z\" fill=\"#050403\"/><path d=\"M 50 82 A 24 36 0 0 1 39.01 14 L 41.51 14 L 41.51 3 L 16.97 3 L 16.97 14 L 23.47 14 A 48 48 0 0 0 50 102 Z\" fill=\"#2D2E33\"/></g></svg>"};
+
+/* =====================================================================
+   SIX-PACK DRAW — table, bots, stats and UI
+   ===================================================================== */
+const ICON_URL = Object.fromEntries(Object.entries(ICONS).map(([k, v]) => [k, "data:image/svg+xml;charset=utf-8," + encodeURIComponent(v)]));
+
+/* ===== Six Suits shared table kit (cards, sheets, log, settings) ===== */
+const SUITS = [
+  { k: "spades", name: "Spades", red: false }, { k: "hearts", name: "Hearts", red: true },
+  { k: "clubs", name: "Clubs", red: false }, { k: "diamonds", name: "Diamonds", red: true },
+  { k: "horseshoes", name: "Horseshoes", red: false }, { k: "stars", name: "Stars", red: true },
+];
+const SUIT = Object.fromEntries(SUITS.map(s => [s.k, s]));
+const SUIT_ORDER = Object.fromEntries(SUITS.map((s, i) => [s.k, i]));
+const RL = r => r <= 10 ? String(r) : { 11: "J", 12: "Q", 13: "K", 14: "A" }[r];
+const RNAME = r => r <= 10 ? String(r) : { 11: "Jack", 12: "Queen", 13: "King", 14: "Ace" }[r];
+const CNAME = c => `${RNAME(c.rank)} of ${SUIT[c.suit].name}`;
+const shuffle = (a, rnd = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function newDeck() { const d = []; let id = 0; for (const s of SUITS) for (let r = 2; r <= 14; r++) d.push({ id: id++, suit: s.k, rank: r }); return d; }
+const fileFor = c => `cards/${c.suit}-${c.rank === 14 ? "ace" : c.rank === 11 ? "jack" : c.rank === 12 ? "queen" : c.rank === 13 ? "king" : String(c.rank).padStart(2, "0")}.svg`;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const BOT_NAMES = ["Rex", "Mara", "Otto", "Lena", "Vito", "Ines"];
+const sortHand = (h, by = "suit") => h.sort((a, b) => by === "suit" ? (SUIT_ORDER[a.suit] - SUIT_ORDER[b.suit] || a.rank - b.rank) : (a.rank - b.rank || SUIT_ORDER[a.suit] - SUIT_ORDER[b.suit]));
+const median = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+const avg = (a, d = 1) => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(d) : "–";
+
+function cardHTML(c, o = {}) {
+  if (o.back) return `<div class="card back ${o.size || ""}"><div class="face"><img src="cards/back.svg" alt="Face-down card"></div></div>`;
+  const s = SUIT[c.suit], tag = o.button ? "button" : "div";
+  return `<${tag} class="card ${o.size || ""} ${o.sel ? "sel" : ""} ${o.dim ? "dim" : ""} ${o.hl ? "hl" : ""}" ${o.button ? `type="button" data-idx="${o.idx}" aria-pressed="${o.sel ? "true" : "false"}"` : ""} aria-label="${CNAME(c)}">
+    <div class="face"><img src="${fileFor(c)}" alt="" onerror="this.closest('.card').classList.add('fallback')"><div class="fb ${s.red ? "red" : ""}"><span>${RL(c.rank)}</span><img src="${ICON_URL[c.suit]}" alt=""></div></div>
+    ${o.nobadge ? "" : `<span class="badge ${s.red ? "red" : "blk"}">${RL(c.rank)}<img src="${ICON_URL[c.suit]}" alt=""></span>`}</${tag}>`;
+}
+function chipTxt(c) { const s = SUIT[c.suit]; return `<span class="ct2 ${s.red ? "cr" : "cb"}">${RL(c.rank)}<img src="${ICON_URL[c.suit]}" alt="${s.name}"></span>`; }
+const suitIcon = (k, cls = "si") => `<img class="${cls}" src="${ICON_URL[k]}" alt="${SUIT[k].name}">`;
+
+/* log */
+let LOG = [];
+function log(txt, cls = "") { LOG.push({ txt, cls }); if (LOG.length > 300) LOG.shift(); renderLog(); }
+function renderLog() { const el = $("log"); if (!el) return; el.innerHTML = LOG.map(l => `<p class="${l.cls}">${l.txt}</p>`).join(""); el.scrollTop = el.scrollHeight; }
+
+/* sheets */
+function openSheet(html, after) { $("sheet").innerHTML = html; $("overlay").hidden = false; after && after(); $("sheet").querySelectorAll("[data-close]").forEach(b => b.onclick = closeSheet); }
+function closeSheet() { $("overlay").hidden = true; if (typeof onSheetClose === "function") onSheetClose(); }
+const sheetHead = t => `<div class="sheethead"><h2>${t}</h2><button class="tbtn" data-close>Close</button></div>`;
+function seg(name, opts, cur) { return `<div class="seg">${opts.map(([v, l]) => `<button class="btn sm" data-${name}="${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join("")}</div>`; }
+function bindSeg(name, fn) { document.querySelectorAll(`[data-${name}]`).forEach(b => b.onclick = () => fn(b.dataset[name])); }
+
+/* human input */
+const UI = { pending: null, logTall: false };
+function waitHuman(kind, data) { return new Promise(res => { UI.pending = { kind, data, res }; render(); }); }
+function resolveHuman(v) { const p = UI.pending; UI.pending = null; p && p.res(v); }
+let TOKEN = 0; /* bump to abandon a running game loop */
+class Abort extends Error {}
+function checkTok(t) { if (t !== TOKEN) throw new Abort(); }
+
+function bootCommon() {
+  $("overlay").onclick = e => { if (e.target === $("overlay")) closeSheet(); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("overlay").hidden) closeSheet(); });
+  const bl = $("btnLog"); if (bl) bl.onclick = () => { UI.logTall = !UI.logTall; $("log").classList.toggle("tall", UI.logTall); bl.textContent = UI.logTall ? "Collapse" : "Expand"; };
+}
+
+/* =====================================================================
+   SIX PILLARS SOLITAIRE. Rules follow rules/six-pillars-working-rules.md
+   ===================================================================== */
+const MODES = { easy: { draw: 1, redeals: Infinity, label: "Easy · draw 1" }, hard: { draw: 3, redeals: 2, label: "Hard · draw 3, 2 redeals" } };
+const rv = c => c.rank === 14 ? 1 : c.rank;
+const red = c => SUIT[c.suit].red;
+
+/* ---------- engine (state is plain data so undo = snapshot) ---------- */
+function newGame(mode) {
+  const d = shuffle(newDeck()), cols = [];
+  for (let i = 0; i < 9; i++) { const col = []; for (let j = 0; j <= i; j++) col.push({ c: d.pop(), up: j === i }); cols.push(col); }
+  const found = {}; SUITS.forEach(s => found[s.k] = []);
+  return { mode, cols, stock: d, waste: [], found, redeals: 0, moves: 0, won: false, score: 0 };
+}
+const clone = g => JSON.parse(JSON.stringify(g));
+const canFound = (g, c) => rv(c) === g.found[c.suit].length + 1;
+const canStack = (g, c, ci) => { const col = g.cols[ci]; if (!col.length) return rv(c) === 13; const t = col[col.length - 1]; return t.up && red(t.c) !== red(c) && rv(t.c) === rv(c) + 1; };
+function runFrom(g, ci, j) { /* valid movable sequence from index j? */
+  const col = g.cols[ci]; if (j < 0 || j >= col.length || !col[j].up) return false;
+  for (let k = j + 1; k < col.length; k++) { const a = col[k - 1].c, b = col[k].c; if (red(a) === red(b) || rv(a) !== rv(b) + 1) return false; }
+  return true;
+}
+function flip(g, ci) { const col = g.cols[ci]; if (col.length && !col[col.length - 1].up) { col[col.length - 1].up = true; return true; } return false; }
+/* src: {from:"col",ci,j} | {from:"waste"} | {from:"found",suit}; dst: {to:"col",ci} | {to:"found"} */
+function srcCards(g, src) { if (src.from === "col") return g.cols[src.ci].slice(src.j).map(x => x.c); if (src.from === "waste") return g.waste.length ? [g.waste[g.waste.length - 1]] : []; const f = g.found[src.suit]; return f.length ? [f[f.length - 1]] : []; }
+function legalDests(g, src) {
+  const cs = srcCards(g, src); if (!cs.length) return [];
+  const out = [], head = cs[0];
+  if (cs.length === 1 && src.from !== "found" && canFound(g, head)) out.push({ to: "found" });
+  for (let ci = 0; ci < 9; ci++) {
+    if (src.from === "col" && src.ci === ci) continue;
+    if (!canStack(g, head, ci)) continue;
+    if (!g.cols[ci].length && src.from === "col" && src.j === 0) continue; /* king already at the bottom: pointless */
+    out.push({ to: "col", ci });
+  }
+  return out;
+}
+function doMove(g, src, dst) {
+  if (!legalDests(g, src).some(x => x.to === dst.to && x.ci === dst.ci)) return false;
+  let cs, pts = 0; /* scoring: +10 to a Pillar, +5 waste to column, +5 turning a card over, -15 off a Pillar */
+  if (src.from === "col") { cs = g.cols[src.ci].splice(src.j).map(x => x.c); if (flip(g, src.ci)) pts += 5; }
+  else if (src.from === "waste") { cs = [g.waste.pop()]; if (dst.to === "col") pts += 5; }
+  else { cs = [g.found[src.suit].pop()]; pts -= 15; }
+  if (dst.to === "found") { g.found[cs[0].suit].push(cs[0]); pts += 10; }
+  else cs.forEach(c => g.cols[dst.ci].push({ c, up: true }));
+  g.score = Math.max(0, (g.score || 0) + pts);
+  g.moves++;
+  g.won = SUITS.every(s => g.found[s.k].length === 13);
+}
+function canDraw(g) { return g.stock.length > 0 || (g.waste.length > 0 && g.redeals < MODES[g.mode].redeals); }
+function drawStock(g) {
+  if (g.stock.length) { const n = Math.min(MODES[g.mode].draw, g.stock.length); for (let i = 0; i < n; i++) g.waste.push(g.stock.pop()); g.moves++; return "draw"; }
+  if (g.waste.length && g.redeals < MODES[g.mode].redeals) { if (g.mode === "easy" && g.redeals >= 1) g.score = Math.max(0, (g.score || 0) - 50); /* Easy: first redeal free, then -50 */ g.stock = g.waste.reverse(); g.waste = []; g.redeals++; g.moves++; return "redeal"; }
+  return null;
+}
+const allUp = g => !g.stock.length && !g.waste.length && g.cols.every(col => col.every(x => x.up));
+const faceDown = g => g.cols.reduce((a, col) => a + col.filter(x => !x.up).length, 0);
+const onPillars = g => SUITS.reduce((a, s) => a + g.found[s.k].length, 0);
+
+/* ---------- greedy bot (for win-rate estimates) ---------- */
+function botStep(g) {
+  /* 1. anything to the Pillars */
+  if (g.waste.length && canFound(g, g.waste[g.waste.length - 1])) { doMove(g, { from: "waste" }, { to: "found" }); return true; }
+  for (let ci = 0; ci < 9; ci++) { const col = g.cols[ci]; if (col.length && canFound(g, col[col.length - 1].c)) { doMove(g, { from: "col", ci, j: col.length - 1 }, { to: "found" }); return true; } }
+  /* 2. moves that uncover a face-down card or empty a column for a king */
+  for (let ci = 0; ci < 9; ci++) { const col = g.cols[ci], j = col.findIndex(x => x.up); if (j < 0) continue;
+    if (j === 0) continue;
+    const ds = legalDests(g, { from: "col", ci, j }).filter(d => d.to === "col");
+    const pref = ds.find(d => g.cols[d.ci].length) || ds[0];
+    if (pref) { doMove(g, { from: "col", ci, j }, pref); return true; } }
+  /* 2b. split a run to free a card for the Pillars */
+  for (let ci = 0; ci < 9; ci++) { const col = g.cols[ci];
+    for (let j = 1; j < col.length; j++) { if (!col[j - 1].up || !runFrom(g, ci, j) || !canFound(g, col[j - 1].c)) continue;
+      const ds = legalDests(g, { from: "col", ci, j }).filter(d => d.to === "col" && g.cols[d.ci].length); if (ds.length) { doMove(g, { from: "col", ci, j }, ds[0]); return true; } } }
+  /* 3. waste to tableau */
+  if (g.waste.length) { const ds = legalDests(g, { from: "waste" }).filter(d => d.to === "col"); const pref = ds.find(d => g.cols[d.ci].length) || ds[0]; if (pref) { doMove(g, { from: "waste" }, pref); return true; } }
+  return false;
+}
+function botPlay(mode) {
+  const g = newGame(mode); let idle = 0, guard = 0;
+  while (!g.won && guard++ < 20000) {
+    if (botStep(g)) { idle = 0; continue; }
+    if (!canDraw(g)) break;
+    drawStock(g); idle++;
+    if (idle > g.stock.length + g.waste.length + 2) break; /* a whole pass with no progress */
+  }
+  return { won: g.won, pillars: onPillars(g), down: faceDown(g) };
+}
+
+/* ---------- live ---------- */
+let settings = Object.assign({ mode: "easy", left: false, timer: true }, ls.get("sp-settings-v1", {}));
+/* only our own keys: music / sound / haptics in the same record belong to sound.js */
+function saveSettings() { const v = ls.get("sp-settings-v1", {}); v.mode = settings.mode; v.left = settings.left; v.timer = settings.timer; ls.set("sp-settings-v1", v); }
+let G = null, G0 = null, UNDO = [], SELN = null, MSG = "", LASTTAP = null, STUCKSEEN = false;
+const blankMode = () => ({ played: 0, won: 0, best: null, bestScore: null, bestTime: null, streak: 0, bestStreak: 0 });
+const blank = () => ({ easy: blankMode(), hard: blankMode(), sim: null });
+let STATS = Object.assign(blank(), ls.get("sp-stats-v1", {})); ["easy", "hard"].forEach(k => STATS[k] = Object.assign(blankMode(), STATS[k]));
+const TIMER = window.SUX ? new SUX.Timer(() => updateInfo()) : { ms: 0, run: false, start() {}, stop() {}, reset() {}, text: "" };
+TIMER.blocked = () => !$("overlay").hidden || !!document.querySelector(".sux-ov, .sux-tipwrap");
+const sfx = n => window.SSound && SSound.play(n);
+const buzz = ms => window.SSound && SSound.buzz(ms);
+function feedback(n, ms) { sfx(n); buzz(ms); }
+const HINT_COST = 20, fmtN = n => n.toLocaleString("en-US");
+const score = () => G ? Math.max(0, (G.score || 0) - HINT_COST * (3 - HINTS)) : 0;
+function countLoss() { if (G && G.moves && !G.won && !G.counted) { const S = STATS[G.mode]; S.played++; S.streak = 0; G.counted = true; ls.set("sp-stats-v1", STATS); } }
+function fresh(g) { G = g; G0 = clone(g); UNDO = []; SELN = null; MSG = ""; HINTS = 3; HINT = null; STUCKSEEN = false; TIMER.reset(0); }
+function deal() {
+  countLoss(); const first = !G; if (window.SUX) SUX.motionCtl.skip = 1;
+  fresh(newGame(settings.mode)); render();
+  if (!first) feedback("shuffle", 20);
+}
+function restartDeal() { /* replay the same shuffle from the start */
+  if (!G0) return; countLoss(); if (window.SUX) SUX.motionCtl.skip = 1;
+  const g0 = G0; fresh(clone(g0)); render(); feedback("shuffle", 20);
+}
+function commit(fn) { HINT = null; STUCKSEEN = false; const prev = clone(G); UNDO.push(prev); if (UNDO.length > 400) UNDO.shift(); fn(); SELN = null;
+  if (G.moves > prev.moves) TIMER.start();
+  if (G.redeals > prev.redeals) feedback("shuffle", 20); else if (G.stock.length < prev.stock.length) feedback("flip", 6); else if (onPillars(G) > onPillars(prev)) feedback("pillar", 12); else if (G.moves > prev.moves) feedback("place", 10);
+  if (G.won && !G.counted) onWin();
+  render(); checkStuck(); }
+function onWin() {
+  TIMER.stop(); G.counted = true;
+  const S = STATS[G.mode], ms = TIMER.ms, base = score(), bonus = settings.timer ? Math.round(1000000 / Math.max(60, ms / 1000)) : 0, total = base + bonus;
+  G.final = { base, bonus, total, ms };
+  const first = S.won === 0, bScore = S.bestScore == null || total > S.bestScore, bTime = settings.timer && (S.bestTime == null || ms < S.bestTime), bMoves = S.best == null || G.moves < S.best;
+  S.played++; S.won++; S.streak++; S.bestStreak = Math.max(S.bestStreak, S.streak);
+  if (bScore) S.bestScore = total; if (bTime) S.bestTime = Math.round(ms); if (bMoves) S.best = G.moves;
+  ls.set("sp-stats-v1", STATS); MSG = "win"; clearSave();
+  const flag = first ? "First win" : bScore ? "New best score" : bTime ? "New best time" : bMoves ? "Fewest moves yet" : "";
+  const sub = [MODES[G.mode].label, bonus ? `time bonus +${fmtN(bonus)}` : "", S.streak > 1 ? `${S.streak} wins in a row` : ""].filter(Boolean).join(" · ");
+  setTimeout(() => window.SUX && SUX.celebrate({ title: "All six Pillars stand.", sub, flag,
+    stats: [["Score", fmtN(total), bScore && !first], ...(settings.timer ? [["Time", SUX.fmtTime(ms), bTime && !first]] : []), ["Moves", String(G.moves), bMoves && !first]],
+    actions: [{ label: "Replay deal", fn: restartDeal }, { label: "New deal", primary: true, fn: deal }] }), 650);
+}
+/* ---------- stuck: no useful move left anywhere ---------- */
+function isStuck(g) {
+  if (!g || g.won) return false;
+  const h = findHint(g); if (h && h.src.from !== "stock") return false;
+  if (!canDraw(g)) return true;
+  return ![...g.stock, ...g.waste].some(c => canFound(g, c) || g.cols.some((col, ci) => canStack(g, c, ci)));
+}
+function checkStuck() {
+  if (STUCKSEEN || !isStuck(G)) return; STUCKSEEN = true;
+  setTimeout(() => { if (!$("overlay").hidden || document.querySelector(".sux-ov")) return;
+    openSheet(`${sheetHead("No moves left")}<p>There are no more useful moves in this deal.</p><div class="row"><button class="btn" id="stK">Keep looking</button><button class="btn" id="stR">Restart deal</button><button class="btn primary" id="stN">New deal</button></div>`, () => {
+      $("stK").onclick = closeSheet; $("stR").onclick = () => { closeSheet(); restartDeal(); }; $("stN").onclick = () => { closeSheet(); deal(); }; }); }, 600);
+}
+/* ---------- save and resume ---------- */
+const SAVE_KEY = "sp-save-v1"; let SAVE_T = 0;
+function saveNow() { clearTimeout(SAVE_T); if (!G || G.won) return; ls.set(SAVE_KEY, { v: 1, G, G0, UNDO: UNDO.slice(-40), HINTS, ms: Math.round(TIMER.ms), run: TIMER.run }); }
+function scheduleSave() { clearTimeout(SAVE_T); SAVE_T = setTimeout(saveNow, 400); }
+function clearSave() { clearTimeout(SAVE_T); try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+function loadGame() {
+  const d = ls.get(SAVE_KEY, null);
+  if (!d || d.v !== 1 || !d.G || d.G.won || !MODES[d.G.mode] || !Array.isArray(d.G.cols)) return false;
+  G = d.G; G0 = d.G0 || clone(d.G); UNDO = d.UNDO || []; HINTS = d.HINTS ?? 3; HINT = null; SELN = null; MSG = "";
+  TIMER.reset(d.ms || 0); if (d.run && G.moves) TIMER.start(); return true;
+}
+/* ---------- status line ---------- */
+function infoText() {
+  const nb = t => t.replace(/ /g, " "); /* keep each group whole so nothing is left alone on a line */
+  const parts = [G.mode === "easy" ? "Easy" : nb(`Hard · ${MODES.hard.redeals - G.redeals} redeals left`), nb(`Score ${fmtN(G.final ? G.final.total : score())}`)];
+  if (settings.timer) parts.push(TIMER.text);
+  parts.push(nb(`${G.moves} move${G.moves === 1 ? "" : "s"}`));
+  return parts.join(" · ");
+}
+function updateInfo() { const el = $("info"); if (el && G) { const t = infoText(); if (el.textContent !== t) el.textContent = t; } }
+function sameSrc(a, b) { return a && b && a.from === b.from && a.ci === b.ci && a.j === b.j && a.suit === b.suit; }
+function tapSource(src) {
+  if (G.won || SETTLING || DRAG) return;
+  const now = Date.now(), dbl = LASTTAP && sameSrc(LASTTAP.src, src) && now - LASTTAP.t < 450; LASTTAP = { src, t: now };
+  if (dbl && src.from !== "found") { const up = legalDests(G, src).find(d => d.to === "found"); if (up) { LASTTAP = null; commit(() => doMove(G, src, up)); return; } } /* double tap: straight to its Pillar */
+  if (SELN && sameSrc(SELN.src, src)) { SELN = null; render(); return; }
+  if (SELN && src.from === "col") { const d = SELN.dests.find(d => d.to === "col" && d.ci === src.ci); if (d) { const s = SELN.src; commit(() => doMove(G, s, d)); return; } }
+  const dests = legalDests(G, src);
+  if (!dests.length) { SELN = null; MSG = "That card has nowhere to go."; render(); return; }
+  if (dests.length === 1) { commit(() => doMove(G, src, dests[0])); return; }
+  SELN = { src, dests }; MSG = "Tap a highlighted spot."; render();
+}
+function tapColumn(ci) { if (!SELN || SETTLING || DRAG) return; const d = SELN.dests.find(d => d.to === "col" && d.ci === ci); if (d) { const s = SELN.src; commit(() => doMove(G, s, d)); } else { SELN = null; render(); } }
+function tapPillar(suit) {
+  if (SETTLING || DRAG) return;
+  if (SELN) { const d = SELN.dests.find(d => d.to === "found"); if (d && srcCards(G, SELN.src)[0].suit === suit) { const s = SELN.src; commit(() => doMove(G, s, d)); return; } }
+  if (G.found[suit].length) tapSource({ from: "found", suit });
+}
+function tapStock() { if (G.won || SETTLING || DRAG) return; if (!canDraw(G)) { MSG = "No redeals left."; render(); checkStuck(); return; } commit(() => drawStock(G)); }
+async function autoFinish() {
+  while (!G.won) { let moved = false;
+    for (let ci = 0; ci < 9 && !moved; ci++) { const col = G.cols[ci]; if (col.length && canFound(G, col[col.length - 1].c)) { commit(() => doMove(G, { from: "col", ci, j: col.length - 1 }, { to: "found" })); moved = true; } }
+    if (!moved) break; await sleep(60); }
+}
+
+
+/* ---------- hints: 3 per deal, same priorities as the bot ---------- */
+let HINTS = 3, HINT = null, HINT_T = 0;
+function findHint(g) {
+  if (g.waste.length && canFound(g, g.waste[g.waste.length - 1])) return { src: { from: "waste" }, dst: { to: "found" } };
+  for (let ci = 0; ci < 9; ci++) { const col = g.cols[ci]; if (col.length && canFound(g, col[col.length - 1].c)) return { src: { from: "col", ci, j: col.length - 1 }, dst: { to: "found" } }; }
+  for (let ci = 0; ci < 9; ci++) { const col = g.cols[ci], j = col.findIndex(x => x.up); if (j <= 0) continue;
+    const ds = legalDests(g, { from: "col", ci, j }).filter(d => d.to === "col"); const d = ds.find(d => g.cols[d.ci].length) || ds[0];
+    if (d) return { src: { from: "col", ci, j }, dst: d }; }
+  for (let ci = 0; ci < 9; ci++) { const col = g.cols[ci];
+    for (let j = 1; j < col.length; j++) { if (!col[j - 1].up || !runFrom(g, ci, j) || !canFound(g, col[j - 1].c)) continue;
+      const d = legalDests(g, { from: "col", ci, j }).find(d => d.to === "col" && g.cols[d.ci].length); if (d) return { src: { from: "col", ci, j }, dst: d }; } }
+  if (g.waste.length) { const ds = legalDests(g, { from: "waste" }).filter(d => d.to === "col"); const d = ds.find(d => g.cols[d.ci].length) || ds[0]; if (d) return { src: { from: "waste" }, dst: d }; }
+  if (canDraw(g)) return { src: { from: "stock" } };
+  return null;
+}
+function showHint() {
+  if (!G || G.won || SETTLING || DRAG) return;
+  if (HINTS <= 0) { MSG = "No hints left this deal."; render(); return; }
+  const h = findHint(G);
+  if (!h) { MSG = "No moves left. Try a new deal."; render(); return; }
+  HINTS--; SELN = null; HINT = h; if (window.SUX) SUX.flash($("info"), `−${HINT_COST}`); /* show where the points went */
+  if (h.src.from === "stock") MSG = G.stock.length ? `Hint (−${HINT_COST} points): draw from the stock.` : `Hint (−${HINT_COST} points): redeal the stock.`;
+  else { const c = srcCards(G, h.src)[0], d = h.dst;
+    let where = "its Pillar";
+    if (d.to === "col") { const col = G.cols[d.ci]; where = col.length ? `the ${CNAME(col[col.length - 1].c)}` : "the empty column"; }
+    MSG = `Hint (−${HINT_COST} points): move the ${CNAME(c)}${srcCards(G, h.src).length > 1 ? " and the cards on it" : ""} onto ${where}.`; }
+  clearTimeout(HINT_T); HINT_T = setTimeout(() => { HINT = null; render(); }, 3200);
+  render();
+}
+function applyHint() {
+  const b = $("board"), h = HINT; if (!h) return;
+  const mark = (el, cls) => el && el.classList.add(cls);
+  if (h.src.from === "stock") { mark($("stock"), "hintdst"); return; }
+  if (h.src.from === "waste") mark(b.querySelector("#waste .pc"), "hintsrc");
+  else b.querySelectorAll(`button.pc[data-ci="${h.src.ci}"]`).forEach(el => +el.dataset.j >= h.src.j && mark(el, "hintsrc"));
+  if (h.dst.to === "found") mark(b.querySelector(`[data-p="${srcCards(G, h.src)[0].suit}"]`), "hintdst");
+  else { const col = b.querySelector(`[data-col="${h.dst.ci}"]`), ps = col.querySelectorAll(".pc"); mark(ps.length ? ps[ps.length - 1] : col.querySelector(".slot") || col, "hintdst"); }
+}
+
+
+/* ---------- rendering ---------- */
+function pcHTML(c, o = {}) {
+  if (!c) return "";
+  const s = SUIT[c.suit];
+  return `<img class="f" src="${fileFor(c)}" alt="" onerror="this.remove()"><span class="lab ${s.red ? "red" : ""}">${RL(c.rank)}<img src="${ICON_URL[c.suit]}" alt=""></span>`;
+}
+function render() {
+  if (typeof document === "undefined") return;
+  
+  const isT = d => SELN && SELN.dests.some(x => x.to === d.to && x.ci === d.ci);
+  const selCards = SELN ? new Set(srcCards(G, SELN.src).map(c => c.id)) : new Set();
+  const pill = SUITS.map(s => { const f = G.found[s.k], top = f[f.length - 1]; const tgt = SELN && isT({ to: "found" }) && srcCards(G, SELN.src)[0].suit === s.k;
+    return `<button class="slot pillar ${tgt ? "target" : ""}" data-p="${s.k}" aria-label="${s.name} Pillar, ${f.length} of 13">${top ? `<span class="pc ${SELN && SELN.src.from === "found" && SELN.src.suit === s.k ? "sel" : ""}" data-cid="${top.id}" style="top:0">${pcHTML(top)}</span>` : `<img class="ghost" src="${ICON_URL[s.k]}" alt="">`}<span class="cnt">${f.length}/13</span></button>`; }).join("");
+  const wtop = G.waste[G.waste.length - 1];
+  const waste = `<button class="slot" id="waste" aria-label="Waste">${wtop ? `<span class="pc ${SELN && SELN.src.from === "waste" ? "sel" : ""}" data-cid="${wtop.id}" style="top:0">${pcHTML(wtop)}</span>` : ""}<span class="cnt">${G.waste.length}</span></button>`;
+  const left = MODES[G.mode].redeals === Infinity ? "∞" : MODES[G.mode].redeals - G.redeals;
+  const stock = `<button class="slot" id="stock" aria-label="Stock, ${G.stock.length} cards">${G.stock.length ? `<span class="pc down" style="top:0"><img class="f" src="cards/back.svg" alt=""></span>` : `<span class="cnt" style="position:static">${canDraw(G) ? "↻" : "✕"}</span>`}<span class="cnt">${G.stock.length} · ${left}</span></button>`;
+  const cwPx = $("board").querySelector(".slot") ? $("board").querySelector(".slot").offsetWidth : 38;
+  const dOff = Math.max(5, cwPx * .16), uOff = Math.max(13, cwPx * .44);
+  const cols = G.cols.map((col, ci) => {
+    let y = 0; const parts = col.map((x, j) => { const top = y; y += x.up ? uOff : dOff;
+      if (!x.up) return `<span class="pc down" style="top:${top}px"><img class="f" src="cards/back.svg" alt=""></span>`;
+      const sel = selCards.has(x.c.id) && SELN.src.from === "col" && SELN.src.ci === ci;
+      return `<button class="pc ${sel ? (j === SELN.src.j ? "sel" : "selrun") : ""}" style="top:${top}px" data-cid="${x.c.id}" data-ci="${ci}" data-j="${j}" aria-label="${CNAME(x.c)}">${pcHTML(x.c)}</button>`; }).join("");
+    const h = (col.length ? y - (col[col.length - 1].up ? uOff : dOff) : 0) + cwPx * 1.4;
+    return `<div class="col ${isT({ to: "col", ci }) ? "target" : ""}" data-col="${ci}" style="height:${h}px">${col.length ? "" : `<div class="slot ${isT({ to: "col", ci }) ? "target" : ""}" style="position:absolute;top:0"><span class="cnt" style="position:static">K</span></div>`}${parts}</div>`;
+  }).join("");
+  $("board").innerHTML = `<div class="toprow">${settings.left ? `${stock}${waste}<div></div>${pill}` : `${pill}<div></div>${waste}${stock}`}</div><div class="cols">${cols}</div>`;
+  updateInfo();
+  $("btnAuto").hidden = !(allUp(G) && !G.won);
+  $("btnUndo").disabled = !UNDO.length;
+  $("hintN").textContent = HINTS; $("btnHint").disabled = !HINTS || G.won;
+  applyHint();
+  const m = $("msg"); m.className = "msgline" + (MSG === "win" ? " win" : ""); m.textContent = MSG === "win" ? `All six Pillars stand. Won in ${G.moves}\u00a0move${G.moves === 1 ? "" : "s"}.` : MSG; MSG = MSG === "win" ? "win" : "";
+  /* wire */
+  $("board").querySelectorAll("[data-p]").forEach(b => b.onclick = () => tapPillar(b.dataset.p));
+  $("waste").onclick = () => tapSource({ from: "waste" });
+  $("stock").onclick = tapStock;
+  $("board").querySelectorAll("button.pc[data-ci]").forEach(b => b.onclick = e => { e.stopPropagation(); const ci = +b.dataset.ci, j = +b.dataset.j; if (SELN && SELN.dests.some(d => d.to === "col" && d.ci === ci)) { tapColumn(ci); return; } if (runFrom(G, ci, j)) tapSource({ from: "col", ci, j }); else { MSG = "Only an alternating run can move together."; render(); } });
+  $("board").querySelectorAll("[data-col]").forEach(b => b.onclick = () => tapColumn(+b.dataset.col));
+  scheduleSave();
+}
+
+/* ---------- drag and drop with magnet snap (snaps on release when near a legal spot) ---------- */
+let DRAG = null, SUPPRESS_CLICK = false, SETTLING = false;
+function dragSrcFor(el) {
+  if (!G || G.won) return null;
+  const pc = el.closest(".pc"); if (!pc || pc.classList.contains("down")) return null;
+  if (pc.dataset.ci !== undefined) { const ci = +pc.dataset.ci, j = +pc.dataset.j; return runFrom(G, ci, j) ? { src: { from: "col", ci, j }, els: [...$("board").querySelectorAll(`button.pc[data-ci="${ci}"]`)].filter(b => +b.dataset.j >= j) } : null; }
+  if (pc.closest("#waste")) return G.waste.length ? { src: { from: "waste" }, els: [pc] } : null;
+  const p = pc.closest("[data-p]"); if (p && G.found[p.dataset.p].length) return { src: { from: "found", suit: p.dataset.p }, els: [pc] };
+  return null;
+}
+function landingFor(d, src) { /* where the head card would sit, in viewport coords */
+  const board = $("board");
+  if (d.to === "found") { const el = board.querySelector(`[data-p="${srcCards(G, src)[0].suit}"]`); return { el, r: el.getBoundingClientRect() }; }
+  const colEl = board.querySelector(`[data-col="${d.ci}"]`), cr = colEl.getBoundingClientRect(), ps = colEl.querySelectorAll(".pc");
+  if (!ps.length) return { el: colEl, r: cr };
+  const last = ps[ps.length - 1].getBoundingClientRect(), off = Math.max(13, cr.width * .44);
+  return { el: colEl, r: { left: last.left, top: last.top + off, width: last.width, height: last.height } };
+}
+function boardPointerDown(e) {
+  if (e.button !== undefined && e.button !== 0) return;
+  if (SETTLING) return;
+  const hit = dragSrcFor(e.target); if (!hit) return;
+  const r0 = hit.els[0].getBoundingClientRect();
+  DRAG = { ...hit, x0: e.clientX, y0: e.clientY, r0, live: false, dests: null, snap: null, ghost: null, id: e.pointerId, touch: e.pointerType === "touch" || e.pointerType === "pen" };
+}
+function startDrag() {
+  const D = DRAG; D.live = true; D.ids = srcCards(G, D.src).map(c => c.id).join(); D.dests = legalDests(G, D.src).map(d => ({ d, ...landingFor(d, D.src) }));
+  const g = document.createElement("div"); g.className = "dragghost"; g.style.setProperty("--cw", D.r0.width + "px"); g.style.setProperty("--ch", D.r0.height + "px");
+  D.lift = D.touch ? -Math.round(D.r0.height * .75) : 0; /* on touch, float the card above the finger so it stays readable */
+  D.els.forEach(el => { const r = el.getBoundingClientRect(), c = el.cloneNode(true); c.classList.remove("sel", "selrun"); c.style.left = (r.left - D.r0.left) + "px"; c.style.top = (r.top - D.r0.top) + "px"; c.style.width = r.width + "px"; c.style.height = r.height + "px"; g.appendChild(c); el.classList.add("dragsrc"); });
+  $("app").appendChild(g); D.ghost = g;
+  $("board").classList.add("dragging"); D.dests.forEach(t => t.el.classList.add("target")); feedback("lift", 5);
+  SELN = null;
+}
+function boardPointerMove(e) {
+  const D = DRAG; if (!D || e.pointerId !== D.id) return;
+  const dx = e.clientX - D.x0, dy = e.clientY - D.y0;
+  if (!D.live) { if (Math.hypot(dx, dy) < 6) return; startDrag(); }
+  e.preventDefault();
+  const x = D.r0.left + dx, y = D.r0.top + dy + D.lift;
+  D.ghost.style.transform = `translate(${x}px, ${y}px)`;
+  /* nearest legal landing spot within roughly one card-width */
+  const cx = x + D.r0.width / 2, cy = y + D.r0.height / 2, reach = Math.max(48, D.r0.width * 1.15);
+  let best = null, bd = Infinity;
+  for (const t of D.dests) { const tx = t.r.left + t.r.width / 2, ty = t.r.top + t.r.height / 2, dist = Math.hypot(cx - tx, cy - ty); if (dist < bd) { bd = dist; best = t; } }
+  const snap = best && bd <= reach ? best : null;
+  if (snap !== D.snap) { D.snap && D.snap.el.classList.remove("snap"); snap && snap.el.classList.add("snap"); D.snap = snap; }
+}
+function boardPointerUp(e) {
+  const D = DRAG; if (!D || e.pointerId !== D.id) return;
+  DRAG = null; if (!D.live) return; /* a plain tap: let the click handler run */
+  SUPPRESS_CLICK = true; SETTLING = true; setTimeout(() => SUPPRESS_CLICK = false, 700);
+  const g = D.ghost, to = D.snap ? D.snap.r : D.r0, slow = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  g.classList.add("settle"); g.style.transform = `translate(${to.left}px, ${to.top}px)`;
+  const ids = D.ids, finish = () => { SETTLING = false; g.remove(); $("board").classList.remove("dragging");
+    const s = D.src, d = D.snap && D.snap.d, still = d && srcCards(G, s).map(c => c.id).join() === ids && legalDests(G, s).some(x => x.to === d.to && x.ci === d.ci);
+    if (still) { if (window.SUX) SUX.motionCtl.skip = 1; commit(() => doMove(G, s, d)); } else { sfx("slide"); render(); } };
+  slow ? setTimeout(finish, 140) : finish();
+}
+function boardPointerCancel(e) { const D = DRAG; if (!D || e.pointerId !== D.id) return; DRAG = null; if (D.live) { D.ghost.remove(); $("board").classList.remove("dragging"); render(); } }
+function bootDrag() {
+  const b = $("board");
+  b.addEventListener("pointerdown", boardPointerDown);
+  window.addEventListener("pointermove", boardPointerMove, { passive: false });
+  window.addEventListener("pointerup", boardPointerUp);
+  window.addEventListener("pointercancel", boardPointerCancel);
+  b.addEventListener("click", e => { if (SUPPRESS_CLICK) { e.stopPropagation(); e.preventDefault(); SUPPRESS_CLICK = false; } }, true);
+  b.addEventListener("dragstart", e => e.preventDefault());
+}
+function openRules() {
+  openSheet(`${sheetHead("Six Pillars")}<ul>
+  <li><b>Goal:</b> build all 78 cards onto the six Pillars, one per suit, Ace up to King.</li>
+  <li><b>Tableau:</b> 9 columns of 1 to 9 cards, top card face up. Build down in alternating colors (black: Spades, Clubs, Horseshoes; red: Hearts, Diamonds, Stars).</li>
+  <li>Any descending, alternating run moves as a unit. Only a King (or a run headed by one) fills an empty column.</li>
+  <li>Cards can come back off a Pillar onto the tableau.</li>
+  <li><b>Stock:</b> Easy draws 1 with unlimited passes. Hard draws 3 with at most 2 redeals.</li></ul>
+  <h3>Controls</h3><ul><li>Drag a card (or a run) to where you want it. Drop it near a legal spot and it snaps into place; drop it anywhere else and it slides back.</li><li>Double-tap a card to send it straight up to its Pillar, when it can go there.</li><li>Or tap a card: if it has one legal move, it goes there. If it has several, the options light up green; tap one.</li><li>Hint shows one possible move. You get 3 per deal.</li><li>Tap the stock to draw; tap it when empty to redeal (↻).</li><li>Auto-finish appears once every card is face up and the stock is spent.</li></ul>
+  <h3>Scoring</h3><ul><li>Card onto a Pillar: +10. Draw pile to a column: +5. Turning a card face up: +5.</li><li>Card back off a Pillar: −15. Each hint: −20. Easy only: each redeal after the first, −50.</li><li>Undo takes back that move's points. A win adds a time bonus: the faster, the bigger.</li></ul>
+  <h3>Keyboard</h3><ul><li>Space or D: draw. H: hint. U or ⌘/Ctrl+Z: undo. A: auto-finish. R: restart this deal. N: new deal.</li><li>Tab to a card and press Enter to tap it.</li></ul>
+  <div class="row"><button class="btn" id="rTips">Show the tips again</button></div>`, () => { $("rTips").onclick = () => { closeSheet(); window.SUX && SUX.tips("six-pillars", TIPS, true); }; });
+}
+function openMenu() {
+  openSheet(`${sheetHead("Game")}<h3>Mode</h3>${seg("md", [["easy", "Easy · draw 1"], ["hard", "Hard · draw 3"]], settings.mode)}<p class="note">Changing mode deals a new game.</p>
+    <div class="row"><button class="btn" id="mRestart">Restart this deal</button></div>
+    <h3>Stock side</h3>${seg("lh", [["0", "Right"], ["1", "Left"]], settings.left ? 1 : 0)}
+    <h3>Timer</h3>${seg("tm", [["1", "Shown"], ["0", "Hidden"]], settings.timer ? 1 : 0)}<p class="note">With the timer hidden, a win earns no time bonus.</p>
+    ${window.SSound ? SSound.menuHTML() : ""}
+    <p class="note">Music: “Boy with the Blue Guitar” (Six Suits version). Haptics need a phone that supports them.</p>`, () => {
+    bindSeg("md", v => { settings.mode = v; saveSettings(); closeSheet(); deal(); });
+    bindSeg("lh", v => { settings.left = v === "1"; saveSettings(); render(); openMenu(); });
+    bindSeg("tm", v => { settings.timer = v === "1"; saveSettings(); updateInfo(); openMenu(); });
+    $("mRestart").onclick = () => { closeSheet(); restartDeal(); };
+    window.SSound && SSound.bindMenu($("sheet"));
+  });
+}
+function openStats() {
+  const ft = ms => ms == null ? "–" : (window.SUX ? SUX.fmtTime(ms) : Math.round(ms / 1000) + "s");
+  const row = k => { const S = STATS[k]; return `<h3>${MODES[k].label}</h3><dl class="kv"><dt>Won</dt><dd>${S.won} of ${S.played} (${pct(S.won, S.played)})</dd><dt>Best score</dt><dd>${S.bestScore != null ? fmtN(S.bestScore) : "–"}</dd><dt>Best time</dt><dd>${ft(S.bestTime)}</dd><dt>Fewest moves</dt><dd>${S.best ?? "–"}</dd><dt>Win streak</dt><dd>${S.streak} now · best ${S.bestStreak}</dd></dl>`; };
+  const sim = STATS.sim;
+  openSheet(`${sheetHead("Stats")}${row("easy")}${row("hard")}
+    <h3>Greedy bot</h3><p class="note">A simple bot that never looks ahead. Real players should beat it; read it as a floor on how winnable deals are.</p>
+    ${sim ? `<dl class="kv"><dt>Easy</dt><dd>${pct(sim.easy.won, sim.n)} won · median ${sim.easy.med} cards on Pillars</dd><dt>Hard</dt><dd>${pct(sim.hard.won, sim.n)} won · median ${sim.hard.med} cards on Pillars</dd><dt>Deals</dt><dd>${sim.n} per mode</dd></dl>` : `<p class="note">Not run yet.</p>`}
+    <div class="row"><button class="btn primary" id="sim">Run 1,000 deals per mode</button><span class="note" id="simProg"></span></div>`, () => {
+    $("sim").onclick = async () => { $("simProg").textContent = "Running…"; await sleep(20); STATS.sim = runSim(1000); ls.set("sp-stats-v1", STATS); openStats(); };
+  });
+}
+function runSim(n) { const r = { n }; for (const m of ["easy", "hard"]) { let w = 0; const p = []; for (let i = 0; i < n; i++) { const x = botPlay(m); if (x.won) w++; p.push(x.pillars); } r[m] = { won: w, med: median(p) }; } return r; }
+const TIPS = [
+  ["Goal", "Build all six Pillars, one per suit, from Ace up to King."],
+  ["Columns", "Stack cards down in alternating colors. Black: Spades, Clubs, Horseshoes. Red: Hearts, Diamonds, Stars."],
+  ["Moving cards", "Drag a card, or tap it. Double-tap sends a card straight up to its Pillar."],
+  ["Help", "Hint shows a move: 3 per deal, 20 points each. Undo takes a move back any time."],
+];
+function bootKeys() {
+  document.addEventListener("keydown", e => {
+    if (!$("overlay").hidden || document.querySelector(".sux-ov, .sux-tipwrap")) return;
+    const t = e.target; if (t && t.closest && t.closest("input, textarea, select")) return;
+    const k = e.key.toLowerCase();
+    if ((e.metaKey || e.ctrlKey) && k === "z") { e.preventDefault(); $("btnUndo").click(); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (k === " " && t && t.tagName === "BUTTON") return; /* Space on a focused card taps it */
+    if (k === " " || k === "d") { e.preventDefault(); tapStock(); }
+    else if (k === "h") showHint();
+    else if (k === "u") $("btnUndo").click();
+    else if (k === "a") { if (!$("btnAuto").hidden) autoFinish(); }
+    else if (k === "r") restartDeal();
+    else if (k === "n") deal();
+    else if (k === "escape" && SELN) { SELN = null; render(); }
+  });
+}
+function boot() {
+  bootCommon();
+  $("btnMenu").onclick = openMenu; $("btnStats").onclick = openStats; $("btnRules").onclick = openRules;
+  $("btnNew").onclick = deal; $("btnUndo").onclick = () => { if (UNDO.length) { G = UNDO.pop(); SELN = null; STUCKSEEN = false; render(); feedback("slide", 6); } };
+  $("btnAuto").onclick = autoFinish; $("btnHint").onclick = showHint;
+  window.addEventListener("resize", () => G && !DRAG && render());
+  bootDrag(); bootKeys();
+  if (window.SUX) SUX.motion({ root: "#board", origin: cid => (G && G.waste.length && String(G.waste[G.waste.length - 1].id) === cid) ? $("stock").getBoundingClientRect() : null });
+  const resumed = loadGame(); if (!resumed) deal(); render(); /* second render picks up measured card width */
+  if (resumed && G.moves) MSG = "Welcome back. Your game is where you left it."; render();
+  setTimeout(checkStuck, 900);
+  window.addEventListener("pagehide", saveNow); document.addEventListener("visibilitychange", () => { if (document.hidden) saveNow(); });
+  if (window.SUX) setTimeout(() => SUX.tips("six-pillars", TIPS), 600);
+}
+if (typeof document !== "undefined") boot();
+
+</script>
+</body></html>

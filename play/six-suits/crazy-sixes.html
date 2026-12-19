@@ -1,0 +1,535 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crazy Sixes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Limelight&display=swap">
+<style>
+/* One-screen card table, same black-lacquer Deco look as the Seis Vidas app so the ivory card art reads. Deliberately single dark theme. */
+:root {
+  --table: #0e0d0c; --panel: #1a1815; --panel-2: #24211c; --line: #3a352c;
+  --gold: #c59e59; --gold-soft: #8a7142; --ivory: #fbf5e5; --ink: #ece4d2; --muted: #a69b86;
+  --crimson: #c4223f; --crimson-deep: #9c0c29; --good: #7fb37a; --warn: #e0a43c;
+  --font-display: "Limelight", "Didot", "Bodoni 72", Georgia, serif;
+  --font-ui: "Josefin Sans", "Futura", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--table); color: var(--ink); font-family: var(--font-ui); font-size: 14px; overflow: hidden; }
+button { font-family: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#app { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; max-width: 720px; margin: 0 auto; box-sizing: border-box;
+  padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); padding-top: max(6px, env(safe-area-inset-top, 0px)); padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)); gap: 6px; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.brand h1 { font-family: var(--font-display); font-weight: 400; font-size: 20px; margin: 0; color: var(--gold); letter-spacing: .04em; white-space: nowrap; }
+.phase { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tools { display: flex; gap: 4px; }
+.tbtn { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; height: 30px; min-width: 34px; padding: 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+.statusbar { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.pile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 3px 10px; display: grid; justify-items: center; align-content: center; }
+.pile b { font-size: 18px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.pile span { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.pile.pot { border-color: var(--gold-soft); background: linear-gradient(90deg, rgba(197,158,89,.16), rgba(197,158,89,.04)); }
+.pile.pot b { color: var(--gold); }
+.players { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; }
+.players::-webkit-scrollbar { display: none; }
+.chip { flex: 1 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 7px; display: grid; gap: 1px; min-width: 60px; }
+.chip .nm { font-weight: 700; font-size: 13px; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+.chip .ct { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip .ct b { color: var(--ink); }
+.chip .tag { font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); white-space: nowrap; min-height: 11px; }
+.chip.me { border-color: var(--gold-soft); }
+.chip.turn { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.chip.out { opacity: .45; }
+.dbtn { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--ivory); color: #050403; font-size: 9px; font-weight: 700; }
+.stage { background: radial-gradient(120% 90% at 50% 0%, #1d1a15 0%, var(--table) 70%); border: 1px solid var(--line); border-radius: 10px; min-height: 0; display: grid; grid-template-rows: auto minmax(0,1fr) auto; overflow: hidden; }
+.stage-head { padding: 6px 10px; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.stage-head b { color: var(--ink); }
+.stage-body { padding: 6px 8px; min-height: 0; overflow-y: auto; }
+.stage-body.col { display: grid; align-content: start; gap: 5px; }
+.stage-foot { min-height: 20px; padding: 6px 10px; text-align: center; font-size: 13px; border-top: 1px solid var(--line); color: var(--muted); text-wrap: balance; }
+.stage-foot.win { color: var(--good); }
+.idle { color: var(--muted); text-align: center; padding: 12px; font-size: 13px; line-height: 1.5; display: grid; align-content: center; height: 100%; box-sizing: border-box; grid-row: 1 / -1; }
+.idle p { margin: 0 0 4px; } .idle strong { color: var(--gold); font-family: var(--font-display); font-weight: 400; font-size: 26px; }
+.opp { display: grid; grid-template-columns: 62px 1fr auto; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 7px; border: 1px solid transparent; }
+.opp.turn { border-color: var(--gold-soft); background: rgba(197,158,89,.06); }
+.opp.out { opacity: .45; }
+.onm { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.backs { display: flex; gap: 3px; }
+.backs i { width: 15px; height: 21px; border-radius: 2px; background: var(--crimson-deep); border: 1px solid var(--gold-soft); box-sizing: border-box; }
+.backs em, .mut, em { color: var(--muted); font-style: normal; font-size: 12px; }
+.ost { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.sd { padding: 5px 7px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); display: grid; gap: 4px; }
+.sd.win { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.sd.out { opacity: .55; }
+.sdh { display: flex; gap: 8px; align-items: baseline; }
+.sdh .hn { flex: 1; font-size: 12px; color: var(--ink); }
+.amt { color: var(--good); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cards { display: flex; flex-wrap: wrap; gap: 3px; }
+.ct2 { display: inline-flex; align-items: center; gap: 2px; padding: 2px 5px; border-radius: 4px; background: var(--ivory); font-weight: 700; font-size: 13px; line-height: 1; }
+.ct2 img { width: 11px; height: 11px; object-fit: contain; }
+.ct2.cr { color: var(--crimson-deep); } .ct2.cb { color: #050403; }
+.cards.mut .ct2, .mut .ct2 { opacity: .7; }
+.card { --w: 64px; position: relative; width: var(--w); flex: 0 0 auto; border: 0; padding: 0; background: none; display: grid; gap: 3px; justify-items: center; }
+.card .face { width: var(--w); aspect-ratio: 5 / 7; border-radius: calc(var(--w) * .07); background: var(--ivory); overflow: hidden; position: relative; box-shadow: 0 1px 0 rgba(0,0,0,.5), 0 3px 10px rgba(0,0,0,.45); transition: transform .12s; }
+.card .face img { width: 100%; height: 100%; display: block; }
+.card .fb { display: none; position: absolute; inset: 0; color: #050403; place-content: center; justify-items: center; gap: 4px; font-weight: 700; font-size: calc(var(--w) * .34); }
+.card .fb img { width: calc(var(--w) * .38); height: auto; }
+.card.fallback .face > img { display: none; } .card.fallback .fb { display: grid; }
+.card .fb.red { color: var(--crimson-deep); }
+.card .badge { font-weight: 700; font-size: 12px; line-height: 1; display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px; border-radius: 5px; background: var(--panel-2); }
+.card .badge img { width: 11px; height: 11px; object-fit: contain; }
+.card .badge.red { color: #ff6b83; } .card .badge.blk { color: var(--ink); }
+.card.sel .face { transform: translateY(-9px); box-shadow: 0 0 0 3px var(--gold), 0 10px 18px rgba(0,0,0,.6); }
+.card.sel .badge { background: var(--gold); color: #1a1408; }
+.card.dim { opacity: .45; }
+@media (prefers-reduced-motion: reduce) { .card .face { transition: none; } }
+.prompt { display: grid; gap: 6px; min-height: 44px; }
+.prompt .msg { font-size: 13px; line-height: 1.35; }
+.prompt .msg b { color: var(--gold); }
+.msg.peek { color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.btn { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 13px; font-weight: 700; font-size: 14px; min-height: 42px; display: inline-flex; align-items: center; gap: 6px; }
+.btn.primary { background: var(--gold); color: #1a1408; border-color: var(--gold); }
+.btn.sm { min-height: 34px; padding: 6px 10px; font-size: 13px; font-weight: 600; }
+.btn:disabled { opacity: .45; cursor: default; }
+.prompt .row .btn { flex: 1 1 0; justify-content: center; min-width: 0; }
+.hand { display: flex; gap: 5px; justify-content: center; padding: 12px 0 2px; }
+.hand .card { --w: min(92px, calc((100vw - 52px) / 6)); }
+.hand-empty { color: var(--muted); font-size: 13px; padding: 10px 2px; }
+.handlbl { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: -8px; }
+.handlbl b { color: var(--gold); letter-spacing: .06em; }
+.log { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; height: 74px; overflow-y: auto; padding: 5px 8px; font-size: 12px; line-height: 1.4; }
+.log.tall { height: 42dvh; }
+.log p { margin: 0 0 2px; }
+.log p.sys { color: var(--gold); } .log p.dim { color: var(--muted); } .log p.win { color: var(--good); } .log p.lose { color: #ff6b83; }
+.loghead { display: flex; justify-content: space-between; align-items: center; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.loghead button { background: none; border: 0; color: var(--gold); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; padding: 2px 0; }
+.overlay { position: fixed; inset: 0; background: rgba(5,4,3,.78); display: grid; place-items: end center; z-index: 20; padding: env(safe-area-inset-top, 0px) max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)); }
+.sheet { width: min(720px, 100%); box-sizing: border-box; max-height: 92dvh; overflow-y: auto; background: var(--panel); border: 1px solid var(--gold-soft); border-bottom: 0; border-radius: 14px 14px 0 0; padding: 14px 16px max(18px, env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+#statsWrap { display: grid; gap: 12px; }
+.sheethead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sheet h2 { font-family: var(--font-display); font-weight: 400; color: var(--gold); margin: 0; font-size: 22px; letter-spacing: .03em; }
+.sheet h3 { margin: 4px 0 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.sheet p { margin: 0; line-height: 1.5; max-width: 65ch; text-wrap: pretty; }
+.sheet .note { color: var(--muted); font-size: 13px; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg .btn[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.tscroll { overflow-x: auto; }
+table.t { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.t th, .t td { text-align: left; padding: 6px 5px; border-bottom: 1px solid var(--line); font-size: 13px; white-space: nowrap; }
+.t th { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.t tr.inv td:first-child { color: var(--warn); }
+.flag { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--warn); color: var(--warn); border-radius: 4px; padding: 1px 4px; margin-left: 4px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; margin: 0; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+ul.assume { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; line-height: 1.45; }
+.nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.num { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
+.num input { background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; color: var(--ink); font: inherit; font-size: 16px; padding: 7px 9px; }
+.ta { width: 100%; box-sizing: border-box; min-height: 260px; background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.4 ui-monospace, Menlo, monospace; padding: 8px; }
+details.hist { border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+details.hist summary { padding: 8px 10px; cursor: pointer; display: grid; gap: 2px; font-weight: 700; font-size: 13px; }
+details.hist summary .mut { font-weight: 400; }
+.hp { padding: 6px 10px; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+.hp.win .hph b { color: var(--gold); }
+.hph { display: flex; gap: 8px; font-size: 13px; align-items: baseline; } .hph span:not(.amt) { flex: 1; color: var(--muted); }
+.hp .amt { color: var(--good); }
+.hpl { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.hpl .lb { width: 46px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.acts { padding: 8px 10px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.5; color: var(--muted); }
+.sheet p, .idle p { text-wrap: pretty; }
+a.tbtn { display: inline-grid; place-items: center; text-decoration: none; color: inherit; box-sizing: border-box; }
+
+/* shared additions for the four new tables */
+.si { width: 13px; height: 13px; object-fit: contain; vertical-align: -2px; }
+.teamA { color: var(--gold); } .teamB { color: var(--ivory); } .teamC { color: #ff6b83; }
+.tagT { display: inline-grid; place-items: center; min-width: 15px; height: 15px; border-radius: 4px; font-size: 9px; font-weight: 700; border: 1px solid currentColor; padding: 0 2px; box-sizing: border-box; }
+.grid-bids { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.grid-bids .btn { min-height: 38px; padding: 4px 0; justify-content: center; }
+.statusbar.s4 { grid-template-columns: repeat(4, 1fr); }
+.pile.lead b { color: var(--gold); }
+.sheet ol, .sheet ul { margin: 0; padding-left: 20px; display: grid; gap: 5px; line-height: 1.45; font-size: 14px; max-width: 65ch; }
+.hand.wrap { flex-wrap: wrap; row-gap: 14px; padding-top: 12px; }
+.card.hl .face { box-shadow: 0 0 0 2px var(--gold-soft), 0 3px 10px rgba(0,0,0,.45); }
+.btn.gold-o { border-color: var(--gold-soft); color: var(--gold); }
+.pick6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pick6 .btn { justify-content: center; min-height: 52px; font-size: 15px; }
+.pick6 .btn img { width: 20px; height: 20px; }
+#app { align-content: start; }
+.hand.wrap { padding-top: 18px; }
+@media (max-width: 420px) { .brand h1 { font-size: 17px; } }
+
+body { overflow: auto; }
+#app.sixesapp { height: auto; min-height: 100%; grid-template-rows: auto auto auto auto auto auto; }
+.table6 { display: flex; gap: 18px; justify-content: center; align-items: center; padding: 14px 8px; }
+.table6 .card { --w: 78px; }
+.table6 .card .badge { display: none; }
+.pilebox { display: grid; justify-items: center; gap: 4px; background: none; border: 0; padding: 0; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.pilebox.go .face { box-shadow: 0 0 0 3px var(--gold), 0 6px 14px rgba(0,0,0,.6); }
+.callout { display: grid; justify-items: center; gap: 6px; font-size: 12px; color: var(--muted); text-align: center; min-width: 70px; }
+.callout .big { display: flex; gap: 6px; align-items: center; font-family: var(--font-display); font-size: 18px; color: var(--gold); }
+.callout .big img { width: 24px; height: 24px; }
+.hand .card { --w: min(64px, calc((100vw - 56px) / 6)); }
+.hand.wrap { gap: 4px; }
+.chip .ct b.low { color: var(--warn); }
+
+</style>
+<link rel="stylesheet" href="table.css"></head><body>
+<div id="app" class="sixesapp tapp">
+  <header class="top">
+    <div class="brand"><h1>Crazy Sixes</h1></div>
+    <div class="tools">
+      <a class="tbtn" href="index.html" title="Six Suits home" aria-label="Six Suits home"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.8 1.5 7.4h2v6.8h3.6V10h1.8v4.2h3.6V7.4h2z" fill="currentColor"/></svg></a>
+      <button class="tbtn" id="btnStats">Stats</button>
+      <button class="tbtn" id="btnRules">Rules</button>
+      <button class="tbtn" id="btnMenu">Menu</button>
+    </div>
+  </header>
+  <section class="ttable" aria-label="Table">
+    <div class="trail"><div class="tfelt"></div></div>
+    <div id="seats"></div>
+    <div class="tcenter"><main class="stage" id="stage"></main></div>
+  </section>
+  <section class="tmine"><span class="tme" id="mine"><span class="tav">Y</span><span class="tn">You</span><span class="tx" id="handlbl"></span></span></section>
+  <section><div class="hand" id="hand"></div></section>
+  <section class="prompt" id="prompt" aria-live="polite"></section>
+  <section>
+    <div class="loghead"><span>Table log</span><button id="btnLog">Expand</button></div>
+    <div class="log" id="log" aria-live="polite"></div>
+  </section>
+</div>
+
+<div class="overlay" id="overlay" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<script src="table.js"></script>
+<script src="sound.js"></script>
+<script src="ux.js"></script>
+<script>
+const ICONS = {"spades": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 136.0\"><g transform=\"translate(50 56) scale(1) translate(-50 -56)\"><path d=\"M 50 0 C 44 16 0 34 0 64 A 26 26 0 0 0 46 80.61 C 47 95 42 106 28 112 L 50 112 L 72 112 C 58 106 53 95 54 80.61 A 26 26 0 0 0 100 64 C 100 34 56 16 50 0 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 0 C 56 16 100 34 100 64 A 26 26 0 0 1 54 80.61 C 53 95 58 106 72 112 L 50 112 Z\" fill=\"#050403\"/><path d=\"M 50 0 C 44 16 0 34 0 64 A 26 26 0 0 0 46 80.61 C 47 95 42 106 28 112 L 50 112 Z\" fill=\"#2D2E33\"/></g></svg>", "hearts": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 126.0\"><g transform=\"translate(50 51) scale(1) translate(-50 -51)\"><path d=\"M 50 20 A 26 26 0 0 0 0 30 C 0 58 32 78 50 102 C 68 78 100 58 100 30 A 26 26 0 0 0 50 20 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 20 A 26 26 0 0 1 100 30 C 100 58 68 78 50 102 Z\" fill=\"#600517\"/><path d=\"M 50 20 A 26 26 0 0 0 0 30 C 0 58 32 78 50 102 Z\" fill=\"#9C0C29\"/></g></svg>", "diamonds": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 136.0\"><g transform=\"translate(50 56) scale(1) translate(-50 -56)\"><path d=\"M 50 0 Q 31 32 8 56 Q 31 80 50 112 Q 69 80 92 56 Q 69 32 50 0 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 0 Q 69 32 92 56 Q 69 80 50 112 Z\" fill=\"#600517\"/><path d=\"M 50 0 Q 31 32 8 56 Q 31 80 50 112 Z\" fill=\"#9C0C29\"/></g></svg>", "clubs": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 136.0\"><g transform=\"translate(50 56) scale(1) translate(-50 -56)\"><path d=\"M 50 1 A 25 25 0 0 0 27.62 37.14 A 25 25 0 1 0 44 78.25 C 46 96 41 106 28 112 L 50 112 L 72 112 C 59 106 54 96 56 78.25 A 25 25 0 1 0 72.38 37.14 A 25 25 0 0 0 50 1 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 1 A 25 25 0 0 1 72.38 37.14 A 25 25 0 1 1 56 78.25 C 54 96 59 106 72 112 L 50 112 Z\" fill=\"#050403\"/><path d=\"M 50 1 A 25 25 0 0 0 27.62 37.14 A 25 25 0 1 0 44 78.25 C 46 96 41 106 28 112 L 50 112 Z\" fill=\"#2D2E33\"/></g></svg>", "stars": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 130.7\"><g transform=\"translate(50 53.37) scale(1) translate(-50 -53.37)\"><path d=\"M 50 0 L 33.35 36.09 L -6.11 40.77 L 23.07 67.75 L 15.32 106.73 L 50 87.32 L 84.68 106.73 L 76.93 67.75 L 106.11 40.77 L 66.65 36.09 L 50 0 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 0 L 66.65 36.09 L 106.11 40.77 L 76.93 67.75 L 84.68 106.73 L 50 87.32 Z\" fill=\"#600517\"/><path d=\"M 50 0 L 33.35 36.09 L -6.11 40.77 L 23.07 67.75 L 15.32 106.73 L 50 87.32 Z\" fill=\"#9C0C29\"/></g></svg>", "horseshoes": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 124 126.0\"><g transform=\"translate(50 51) scale(1) translate(-50 -51)\"><path d=\"M 50 82 A 24 36 0 0 1 39.01 14 L 41.51 14 L 41.51 3 L 16.97 3 L 16.97 14 L 23.47 14 A 48 48 0 0 0 50 102 A 48 48 0 0 0 76.53 14 L 83.03 14 L 83.03 3 L 58.49 3 L 58.49 14 L 60.99 14 A 24 36 0 0 1 50 82 Z\" fill=\"#C59E59\" stroke=\"#C59E59\" stroke-width=\"14\" stroke-linejoin=\"miter\" stroke-miterlimit=\"4\"/><path d=\"M 50 82 A 24 36 0 0 0 60.99 14 L 58.49 14 L 58.49 3 L 83.03 3 L 83.03 14 L 76.53 14 A 48 48 0 0 1 50 102 Z\" fill=\"#050403\"/><path d=\"M 50 82 A 24 36 0 0 1 39.01 14 L 41.51 14 L 41.51 3 L 16.97 3 L 16.97 14 L 23.47 14 A 48 48 0 0 0 50 102 Z\" fill=\"#2D2E33\"/></g></svg>"};
+
+/* =====================================================================
+   SIX-PACK DRAW — table, bots, stats and UI
+   ===================================================================== */
+const ICON_URL = Object.fromEntries(Object.entries(ICONS).map(([k, v]) => [k, "data:image/svg+xml;charset=utf-8," + encodeURIComponent(v)]));
+
+/* ===== Six Suits shared table kit (cards, sheets, log, settings) ===== */
+const SUITS = [
+  { k: "spades", name: "Spades", red: false }, { k: "hearts", name: "Hearts", red: true },
+  { k: "clubs", name: "Clubs", red: false }, { k: "diamonds", name: "Diamonds", red: true },
+  { k: "horseshoes", name: "Horseshoes", red: false }, { k: "stars", name: "Stars", red: true },
+];
+const SUIT = Object.fromEntries(SUITS.map(s => [s.k, s]));
+const SUIT_ORDER = Object.fromEntries(SUITS.map((s, i) => [s.k, i]));
+const RL = r => r <= 10 ? String(r) : { 11: "J", 12: "Q", 13: "K", 14: "A" }[r];
+const RNAME = r => r <= 10 ? String(r) : { 11: "Jack", 12: "Queen", 13: "King", 14: "Ace" }[r];
+const CNAME = c => `${RNAME(c.rank)} of ${SUIT[c.suit].name}`;
+const shuffle = (a, rnd = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function newDeck() { const d = []; let id = 0; for (const s of SUITS) for (let r = 2; r <= 14; r++) d.push({ id: id++, suit: s.k, rank: r }); return d; }
+const fileFor = c => `cards/${c.suit}-${c.rank === 14 ? "ace" : c.rank === 11 ? "jack" : c.rank === 12 ? "queen" : c.rank === 13 ? "king" : String(c.rank).padStart(2, "0")}.svg`;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const BOT_NAMES = ["Rex", "Mara", "Otto", "Lena", "Vito", "Ines"];
+const sortHand = (h, by = "suit") => h.sort((a, b) => by === "suit" ? (SUIT_ORDER[a.suit] - SUIT_ORDER[b.suit] || a.rank - b.rank) : (a.rank - b.rank || SUIT_ORDER[a.suit] - SUIT_ORDER[b.suit]));
+const median = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+const avg = (a, d = 1) => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(d) : "–";
+
+function cardHTML(c, o = {}) {
+  if (o.back) return `<div class="card back ${o.size || ""}"><div class="face"><img src="cards/back.svg" alt="Face-down card"></div></div>`;
+  const s = SUIT[c.suit], tag = o.button ? "button" : "div";
+  return `<${tag} class="card ${o.size || ""} ${o.sel ? "sel" : ""} ${o.dim ? "dim" : ""} ${o.hl ? "hl" : ""}" data-cid="${c.id}" ${o.button ? `type="button" data-idx="${o.idx}" aria-pressed="${o.sel ? "true" : "false"}"` : ""} aria-label="${CNAME(c)}">
+    <div class="face"><img src="${fileFor(c)}" alt="" onerror="this.closest('.card').classList.add('fallback')"><div class="fb ${s.red ? "red" : ""}"><span>${RL(c.rank)}</span><img src="${ICON_URL[c.suit]}" alt=""></div></div>
+    ${o.nobadge ? "" : `<span class="badge ${s.red ? "red" : "blk"}">${RL(c.rank)}<img src="${ICON_URL[c.suit]}" alt=""></span>`}</${tag}>`;
+}
+function chipTxt(c) { const s = SUIT[c.suit]; return `<span class="ct2 ${s.red ? "cr" : "cb"}">${RL(c.rank)}<img src="${ICON_URL[c.suit]}" alt="${s.name}"></span>`; }
+const suitIcon = (k, cls = "si") => `<img class="${cls}" src="${ICON_URL[k]}" alt="${SUIT[k].name}">`;
+
+/* log */
+let LOG = [];
+function log(txt, cls = "") { LOG.push({ txt, cls }); if (LOG.length > 300) LOG.shift(); renderLog(); }
+function renderLog() { const el = $("log"); if (!el) return; el.innerHTML = LOG.map(l => `<p class="${l.cls}">${l.txt}</p>`).join(""); el.scrollTop = el.scrollHeight; }
+
+/* sheets */
+function openSheet(html, after) { $("sheet").innerHTML = html; $("overlay").hidden = false; after && after(); $("sheet").querySelectorAll("[data-close]").forEach(b => b.onclick = closeSheet); }
+function closeSheet() { $("overlay").hidden = true; if (typeof onSheetClose === "function") onSheetClose(); }
+const sheetHead = t => `<div class="sheethead"><h2>${t}</h2><button class="tbtn" data-close>Close</button></div>`;
+function seg(name, opts, cur) { return `<div class="seg">${opts.map(([v, l]) => `<button class="btn sm" data-${name}="${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join("")}</div>`; }
+function bindSeg(name, fn) { document.querySelectorAll(`[data-${name}]`).forEach(b => b.onclick = () => fn(b.dataset[name])); }
+
+/* human input */
+const UI = { pending: null, logTall: false };
+function waitHuman(kind, data) { return new Promise(res => { UI.pending = { kind, data, res }; render(); }); }
+function resolveHuman(v) { const p = UI.pending; UI.pending = null; p && p.res(v); }
+let TOKEN = 0; /* bump to abandon a running game loop */
+class Abort extends Error {}
+function checkTok(t) { if (t !== TOKEN) throw new Abort(); }
+
+function bootCommon() {
+  $("overlay").onclick = e => { if (e.target === $("overlay")) closeSheet(); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("overlay").hidden) closeSheet(); });
+  const bl = $("btnLog"); if (bl) bl.onclick = () => { UI.logTall = !UI.logTall; $("log").classList.toggle("tall", UI.logTall); bl.textContent = UI.logTall ? "Collapse" : "Expand"; };
+}
+
+/* =====================================================================
+   CRAZY SIXES. Rules follow rules/crazy-sixes-working-rules.md
+   ===================================================================== */
+const R = { MAX_DRAW: 5, END: 200, TURN_CAP: 3000 };
+const dealSize = n => n >= 5 ? 5 : 7;
+const pen = c => c.rank === 6 ? 50 : c.rank === 14 ? 15 : c.rank >= 11 ? 10 : c.rank;
+
+/* ---------- engine ---------- */
+function newMatch(n) { return { n, names: ["You", ...BOT_NAMES].slice(0, n), scores: Array(n).fill(0), dealer: Math.floor(Math.random() * n), roundNo: 0, over: false, winners: null, history: [] }; }
+function dealRound(M) {
+  const d = shuffle(newDeck()), k = dealSize(M.n), hands = [];
+  for (let i = 0; i < M.n; i++) hands.push(d.splice(0, k));
+  let top = d.pop(); while (top.rank === 6) { d.splice(Math.floor(Math.random() * d.length), 0, top); top = d.pop(); }
+  return { no: ++M.roundNo, hands, stock: d, discard: [top], suit: top.suit, named: false, turn: (M.dealer + 1) % M.n, turns: 0, stuck: 0, fails: 0, sixes: 0, reshuffles: 0, toAct: null, drawn: 0, result: null };
+}
+const topCard = H => H.discard[H.discard.length - 1];
+const playable = (H, c) => c.rank === 6 || c.suit === H.suit || (!H.named && c.rank === topCard(H).rank);
+function drawOne(H) {
+  if (!H.stock.length) { if (H.discard.length <= 1) return null; const top = H.discard.pop(); H.stock = shuffle(H.discard); H.discard = [top]; H.reshuffles++; }
+  return H.stock.pop();
+}
+function playCard(H, s, c, named) {
+  H.hands[s] = H.hands[s].filter(x => x !== c); H.discard.push(c);
+  if (c.rank === 6) { H.suit = named; H.named = true; H.sixes++; } else { H.suit = c.suit; H.named = false; }
+}
+function settle(M, H, s) {
+  const p = H.hands.map(h => h.reduce((a, c) => a + pen(c), 0));
+  p.forEach((v, i) => M.scores[i] += v);
+  H.result = { s, p };
+  M.history.push({ no: H.no, winner: s, p, scores: [...M.scores] });
+  M.dealer = (M.dealer + 1) % M.n;
+  if (Math.max(...M.scores) >= R.END) { const lo = Math.min(...M.scores); M.over = true; M.winners = M.scores.map((v, i) => v === lo ? i : -1).filter(i => i >= 0); }
+}
+
+/* ---------- bots ---------- */
+function bestSuit(hand) { const cnt = {}; hand.forEach(c => { if (c.rank !== 6) cnt[c.suit] = (cnt[c.suit] || 0) + 1 + pen(c) / 40; }); const ks = Object.keys(cnt); return ks.length ? ks.sort((a, b) => cnt[b] - cnt[a])[0] : SUITS[Math.floor(Math.random() * 6)].k; }
+function botChoose(H, s) {
+  const hand = H.hands[s], opts = hand.filter(c => playable(H, c)); if (!opts.length) return null;
+  const plain = opts.filter(c => c.rank !== 6);
+  const pool = plain.length ? plain : opts;
+  let best = null, bv = -1e9;
+  for (const c of pool) { const rest = hand.filter(x => x !== c); const sameSuit = rest.filter(x => x.suit === c.suit && x.rank !== 6).length; const v = (c.rank === 6 ? -20 : 0) + sameSuit * 3 + pen(c) / 5 + Math.random(); if (v > bv) { bv = v; best = c; } }
+  return best;
+}
+
+/* ---------- round loop ---------- */
+async function playRound(M, H, io) {
+  while (true) {
+    const s = H.turn; H.toAct = s; H.turns++; H.drawn = 0; io.update();
+    if (H.turns > R.TURN_CAP) { H.result = { s: null }; io.log("Round blocked (turn cap). No score.", "sys"); return; }
+    let card = null;
+    const canNow = H.hands[s].some(c => playable(H, c));
+    if (canNow) card = await io.choose(s, false);
+    else {
+      H.stuck++;
+      while (H.drawn < drawCap()) {
+        const d = drawOne(H); if (!d) break;
+        H.hands[s].push(d); H.drawn++; io.update(); await io.pause(.5);
+        if (playable(H, d)) { card = await io.choose(s, true); break; }
+      }
+      if (!card && H.drawn > 0) io.log(`${M.names[s]} ${s === 0 ? "draw" : "draws"} ${H.drawn} and ${s === 0 ? "pass" : "passes"}.`, "dim");
+      else if (card) io.log(`${M.names[s]} ${s === 0 ? "draw" : "draws"} ${H.drawn}.`, "dim");
+      if (!card && H.drawn === drawCap()) H.fails++;
+      if (!card && H.drawn === 0) io.log(`${M.names[s]} can't play or draw and ${s === 0 ? "pass" : "passes"}.`, "dim");
+    }
+    if (card) {
+      let named = null; if (card.rank === 6) named = await io.name(s);
+      playCard(H, s, card, named);
+      io.log(`${M.names[s]} ${s === 0 ? "play" : "plays"} ${chipTxt(card)}${named ? ` and ${s === 0 ? "call" : "calls"} ${suitIcon(named)} ${SUIT[named].name}` : ""}.`, card.rank === 6 ? "sys" : "");
+      if (H.hands[s].length === 1) io.log(`${M.names[s]} ${s === 0 ? "are" : "is"} down to one card.`, "dim");
+    }
+    io.update();
+    if (!H.hands[s].length) { settle(M, H, s); io.update(); return; }
+    await io.pause(1);
+    H.turn = (s + 1) % M.n;
+  }
+}
+
+/* ---------- live ---------- */
+let settings = Object.assign({ players: 4, speed: 1, maxDraw: R.MAX_DRAW }, ls.get("cs-settings-v1", {}));
+const drawCap = () => settings.maxDraw || R.MAX_DRAW;
+let M = null, H = null;
+function liveIO(tok) {
+  const ms = () => 520 / settings.speed;
+  return {
+    update: render, log,
+    pause: async f => { checkTok(tok); await sleep(ms() * f); checkTok(tok); },
+    choose: async (s, afterDraw) => { if (s === 0) return await waitHuman("play", { afterDraw }); await sleep(ms()); checkTok(tok); return botChoose(H, s); },
+    name: async s => { if (s === 0) return await waitHuman("name"); return bestSuit(H.hands[s]); },
+  };
+}
+async function nextRound(resume) {
+  if (resume !== true) {
+    if (!M || M.over) { M = newMatch(settings.players); LOG = []; log(`New match, ${M.n} players. When anyone reaches ${R.END}, lowest score wins.`, "sys"); KIT && KIT.matchStart(); }
+    H = dealRound(M);
+    log(`Round ${H.no}. ${M.names[M.dealer]} ${M.dealer === 0 ? "deal" : "deals"} ${dealSize(M.n)} each. Up card ${chipTxt(topCard(H))}.`, "sys");
+  }
+  const tok = ++TOKEN;
+  try {
+    await playRound(M, H, liveIO(tok));
+    if (H.result && H.result.s !== null) {
+      log(`${M.names[H.result.s]} ${H.result.s === 0 ? "go" : "goes"} out. ${M.names.map((nm, i) => i === H.result.s ? "" : `${nm} +${H.result.p[i]}`).filter(Boolean).join(", ")}.`, H.result.s === 0 ? "win" : "sys");
+      if (M.over) { log(`Match over: ${M.winners.map(i => M.names[i]).join(" and ")} ${M.winners.length > 1 || M.winners[0] === 0 ? "win" : "wins"} with ${M.scores[M.winners[0]]}.`, "sys"); matchOver(); }
+    }
+    recordStats(M, H, "you"); render();
+  } catch (e) { if (!(e instanceof Abort)) throw e; }
+}
+
+/* ---------- stats & sim ---------- */
+const blankStats = () => ({ rounds: 0, matches: 0, rpm: [], turns: [], allTurns: 0, stuck: 0, fails: 0, sixes: 0, reshuf: 0, blocked: 0 });
+let STATS = Object.assign({ you: blankStats(), sim: blankStats() }, ls.get("cs-stats-v1", {}));
+function recordStats(M, H, src) {
+  const S = STATS[src]; S.rounds++;
+  if (!H.result || H.result.s === null) S.blocked++; else S.turns.push(H.turns);
+  S.allTurns += H.turns; S.stuck += H.stuck; S.fails += H.fails; S.sixes += H.sixes; S.reshuf += H.reshuffles;
+  if (M.over) { S.matches++; S.rpm.push(M.roundNo); }
+  ["turns", "rpm"].forEach(k => { if (S[k].length > 5000) S[k].shift(); });
+  if (src === "you") ls.set("cs-stats-v1", STATS);
+}
+async function runSim(n, players) {
+  STATS.sim = blankStats(); let SM, SH;
+  const io = { update() {}, log() {}, pause: async () => {}, choose: async s => botChoose(SH, s), name: async s => bestSuit(SH.hands[s]) };
+  for (let i = 0; i < n; i++) { SM = newMatch(players); let g = 0; while (!SM.over && g++ < 200) { SH = dealRound(SM); await playRound(SM, SH, io); recordStats(SM, SH, "sim"); } if (typeof document !== "undefined" && i % 10 === 9) { const p = $("simProg"); if (p) p.textContent = `Running… ${i + 1} / ${n}`; await sleep(0); } }
+  STATS.sim.n = players; ls.set("cs-stats-v1", STATS);
+}
+function statsBlock(S) {
+  return `<dl class="kv"><dt>Rounds</dt><dd>${S.rounds}${S.blocked ? ` (${S.blocked} blocked)` : ""}</dd><dt>Matches finished</dt><dd>${S.matches}</dd>
+  <dt>Rounds per match</dt><dd>${S.rpm.length ? `median ${median(S.rpm)}, mean ${avg(S.rpm)}` : "–"}</dd>
+  <dt>Turns per round</dt><dd>${S.turns.length ? `median ${median(S.turns)}` : "–"}</dd>
+  <dt>Turns starting stuck</dt><dd>${pct(S.stuck, S.allTurns)}</dd>
+  <dt>Five draws, still no play</dt><dd>${pct(S.fails, S.allTurns)} of turns</dd>
+  <dt>Sixes played per round</dt><dd>${S.rounds ? (S.sixes / S.rounds).toFixed(2) : "–"}</dd>
+  <dt>Stock reshuffles per round</dt><dd>${S.rounds ? (S.reshuf / S.rounds).toFixed(2) : "–"}</dd></dl>`;
+}
+let simN = settings.players;
+function openStats() {
+  openSheet(`${sheetHead("Playtest stats")}${KIT ? KIT.statsHTML() : ""}<h3>Your table</h3>${statsBlock(STATS.you)}
+    <h3>Bot auto-sim${STATS.sim.n ? ` · ${STATS.sim.n} players` : ""}</h3>${statsBlock(STATS.sim)}
+    ${seg("sn", [[2, "2p"], [3, "3p"], [4, "4p"], [5, "5p"], [6, "6p"]], simN)}
+    <div class="row"><button class="btn primary" id="sim">Run 200 matches</button><span class="note" id="simProg"></span></div>
+    <div class="row"><button class="btn" id="rst">Reset your stats</button></div>`, () => {
+    bindSeg("sn", v => { simN = +v; openStats(); });
+    $("sim").onclick = async () => { $("simProg").textContent = "Running…"; await runSim(200, simN); openStats(); };
+    $("rst").onclick = () => { STATS.you = blankStats(); ls.set("cs-stats-v1", STATS); openStats(); };
+  });
+}
+function openRules() {
+  openSheet(`${sheetHead("Crazy Sixes")}<p class="note">2–6 players. 7 cards each with 2–4 players, 5 each with 5–6.</p><ul>
+  <li>Play a card matching the top card's <b>rank</b> or <b>suit</b>.</li>
+  <li><b>Sixes are wild:</b> play one on anything (even another Six) and name the suit the next player must follow.</li>
+  <li>Eights are ordinary cards.</li>
+  <li>Can't play? Draw one at a time until you can, up to ${drawCap()} cards; then the turn passes.${drawCap() !== R.MAX_DRAW ? ` <span class="mut">(Playtest variant; the rules say ${R.MAX_DRAW}.)</span>` : ""}</li>
+  <li>First player out wins the round. Everyone else scores their cards: Six 50, Ace 15, J/Q/K 10, others face value.</li>
+  <li>When anyone reaches ${R.END}, the lowest score wins.</li></ul>${KIT ? KIT.tipsButton() : ""}`);
+}
+function openMenu() {
+  openSheet(`${sheetHead("Table")}<h3>Players</h3>${seg("np", [[2, "2"], [3, "3"], [4, "4"], [5, "5"], [6, "6"]], settings.players)}
+    <h3>Draw limit (playtest variant)</h3>${seg("md", [[1, "1"], [3, "3"], [5, "5 (rules)"]], settings.maxDraw)}<p class="note">Also applies to the auto-sim.</p>
+    <h3>Bot speed</h3>${seg("sp", [[0.5, "Slow"], [1, "Normal"], [2, "Fast"], [4, "Fastest"]], settings.speed)}
+    ${window.SSound ? SSound.menuHTML() : ""}
+    <div class="row"><button class="btn primary" id="newm">Start a new match</button></div>`, () => { window.SSound && SSound.bindMenu($("sheet"));
+    bindSeg("np", v => { settings.players = +v; ls.set("cs-settings-v1", settings); openMenu(); });
+    bindSeg("md", v => { settings.maxDraw = +v; ls.set("cs-settings-v1", settings); openMenu(); });
+    bindSeg("sp", v => { settings.speed = +v; ls.set("cs-settings-v1", settings); openMenu(); });
+    $("newm").onclick = () => { closeSheet(); TOKEN++; UI.pending = null; M = null; H = null; nextRound(); };
+  });
+}
+
+/* ---------- rendering ---------- */
+function render() {
+  if (typeof document === "undefined") return;
+  const n = M ? M.n : settings.players, names = M ? M.names : ["You", ...BOT_NAMES].slice(0, n);
+  $("seats").innerHTML = names.map((nm, i) => TableUI.seat({ a: TableUI.angle(i, n), me: i === 0, name: nm, red: i % 2 === 1,
+    stat: `${M ? M.scores[i] : 0}<small> pts</small>`, backs: H ? H.hands[i].length : 0, dealer: M && M.dealer === i && !(H && H.result),
+    turn: H && H.toAct === i && !H.result, tag: H && H.result && H.result.s === i ? "Out!" : "",
+    front: H && H.result && H.result.s !== null && i !== H.result.s && H.result.p[i] ? `<span class="tnote">+${H.result.p[i]}</span>` : "" })).join("");
+  $("mine").classList.toggle("turn", !!(H && H.toAct === 0 && !H.result));
+  renderStage(); renderPrompt(); renderHand();
+}
+function renderStage() {
+  const el = $("stage");
+  if (!H) { el.innerHTML = `<div class="idle"><p><strong>Crazy Sixes</strong></p><p>Match rank or suit. Sixes are wild.</p><p>First out wins the round; lowest score wins the match.</p></div>`; return; }
+  const top = topCard(H);
+  el.innerHTML = `<div class="stage-head"><span>Round ${H.no}</span><span>Ends at <b>${R.END}</b></span></div>
+    <div class="table6"><div class="pilebox">${H.stock.length ? cardHTML(null, { back: true }) : `<div class="slot"></div>`}<span>Stock ${H.stock.length}</span></div>
+    <div class="pilebox">${cardHTML(top, { nobadge: true })}<span>Discard</span></div>
+    <div class="callout"><span>Follow</span><span class="big">${suitIcon(H.suit)}${SUIT[H.suit].name}</span><span>${H.named ? "called on a Six" : `or any ${RNAME(top.rank)}`}</span></div></div>
+    ${H.result && H.result.s !== null ? `<div class="stage-foot win">${esc(M.names[H.result.s])} went out. ${M.names.map((nm, i) => i === H.result.s ? "" : `${esc(nm)} +${H.result.p[i]}`).filter(Boolean).join(" · ")}</div>` : ""}`;
+}
+function renderPrompt() {
+  const el = $("prompt"), pd = UI.pending;
+  if (!pd) {
+    if (!H) el.innerHTML = `<div class="row"><button class="btn primary" id="go">Deal the first round</button></div>`;
+    else if (H.result) el.innerHTML = `${M.over ? `<div class="msg"><b>${M.winners.map(i => esc(M.names[i])).join(" and ")} ${M.winners.length > 1 || M.winners[0] === 0 ? "win" : "wins"} the match</b> with ${M.scores[M.winners[0]]}.</div>` : ""}<div class="row"><button class="btn primary" id="go">${M.over ? "New match" : "Next round"}</button></div>`;
+    else el.innerHTML = `<div class="msg peek">${H.toAct === 0 ? "Drawing…" : `${esc(M.names[H.toAct])} is playing…`}</div>`;
+    const g = $("go"); if (g) g.onclick = nextRound; return;
+  }
+  if (pd.kind === "name") { el.innerHTML = `<div class="msg"><b>Name the suit</b> the next player must follow.</div><div class="pick6">${SUITS.map(s => `<button class="btn" data-s="${s.k}">${suitIcon(s.k)}${s.name}</button>`).join("")}</div>`; el.querySelectorAll("[data-s]").forEach(b => b.onclick = () => resolveHuman(b.dataset.s)); return; }
+  el.innerHTML = `<div class="msg">${pd.data.afterDraw ? `You drew a playable card. Play it, or keep it and pass.` : "Your turn. Tap a highlighted card to play it."}</div>${pd.data.afterDraw ? `<div class="row"><button class="btn" id="pass">Keep it and pass</button></div>` : ""}`;
+  const p = $("pass"); if (p) p.onclick = () => resolveHuman(null);
+}
+function renderHand() {
+  const el = $("hand");
+  if (!H) { el.innerHTML = `<div class="hand-empty">No cards yet.</div>`; return; }
+  const pd = UI.pending, act = pd && pd.kind === "play";
+  const hand = sortHand([...H.hands[0]]);
+  el.innerHTML = hand.map(c => cardHTML(c, { button: act, idx: c.id, dim: act && !playable(H, c), hl: act && playable(H, c) })).join("") || `<div class="hand-empty">Out!</div>`;
+  $("handlbl").innerHTML = `<b>${M ? M.scores[0] : 0}</b> pts · ${H.hands[0].length} cards · ${H.hands[0].reduce((a, c) => a + pen(c), 0)} penalty`;
+  if (act) el.querySelectorAll("button.card").forEach(b => b.onclick = () => { const c = H.hands[0].find(x => x.id === +b.dataset.idx); if (c && playable(H, c)) resolveHuman(c); });
+}
+/* ---------- save & resume, match timer, results (ux.js) ---------- */
+let KIT = null;
+const TIPS = [
+  ["Goal", "Be first to play every card from your hand."],
+  ["Your turn", "Play a card that matches the top card's rank or suit. Playable cards are highlighted."],
+  ["Sixes are wild", "Play a Six on anything, then name the suit the next player must follow."],
+  ["Scoring", "Cards left in your hand count against you. When anyone reaches 200, the lowest score wins."],
+];
+function matchOver() {
+  if (!KIT) return; const won = M.winners.includes(0), lead = M.winners.map(i => M.names[i]);
+  KIT.matchOver({ won, title: won ? (M.winners.length > 1 ? "Crazy good. You share the top spot." : "Crazy good. You go out on top.") : `${lead.join(" and ")} ${lead.length > 1 ? "win" : "wins"} the match.`,
+    sub: `Lowest score wins · ${M.names.map((nm, i) => `${nm} ${M.scores[i]}`).join(" · ")}`,
+    stats: [["Your score", String(M.scores[0])], ["Rounds", String(M.roundNo)]],
+    actions: [{ label: "Close" }, { label: "New match", primary: true, fn: () => nextRound() }] });
+}
+function resumeSaved() {
+  const d = KIT && KIT.load(); if (!d || !d.M || d.M.over || d.M.n !== (d.M.names || []).length) return false;
+  M = d.M; H = d.H || null; LOG = d.LOG || []; renderLog(); KIT.restoreTimer(d);
+  log("Welcome back. Your match is where you left it.", "sys");
+  if (H && !H.result) nextRound(true); else render();
+  return true;
+}
+function boot() {
+  bootCommon();
+  $("btnMenu").onclick = openMenu; $("btnStats").onclick = openStats; $("btnRules").onclick = openRules;
+  if (window.SUX) {
+    KIT = SUX.tableKit({ key: "crazy-sixes", tips: TIPS, getState: () => M && !M.over ? { M, H, LOG: LOG.slice(-80) } : null });
+    SUX.motion({ root: "#app", origin: cid => { if (!H || H.toAct == null || H.toAct === 0) return null; if (H.hands[0].some(c => String(c.id) === cid)) return null; return SUX.seatRect(H.toAct); } });
+  }
+  if (resumeSaved()) return;
+  render(); log("Welcome. Deal when ready.", "sys");
+}
+
+/* ---------- sounds and haptics (shared layer: sound.js) ---------- */
+(() => { if (!window.SSound) return; const S = SSound, n = m => Math.min(6, Math.max(1, +m || 1));
+  const you = t => /^You\b/.test(t);
+  S.after("waitHuman", () => S.buzz(12));   /* your turn */
+  S.onLog([
+    [/^Round \d+\./, () => { S.play("shuffle"); S.later(1300, () => S.play("deal", 7)); }],
+    [/^Match over/, (m, c, t) => { if (/\bYou\b/.test(t)) { S.play("win"); S.buzz(40); } else S.play("slide"); }],
+    [/ (go|goes) out/, (m, c, t) => { S.play(you(t) ? "win" : "place"); if (you(t)) S.buzz(40); }],
+    [/ (play|plays) /, (m, c, t) => { S.play("place"); if (you(t)) S.buzz(10); }],
+    [/ (draw|draws) (\d+)/, (m, c, t) => { for (let i = 0; i < n(m[2]); i++) S.later(i * 90, () => S.play("flip")); if (you(t)) S.buzz(6); }],
+    [/ (pass|passes)\b/, () => S.play("knock")],
+  ]);
+})();
+if (typeof document !== "undefined") boot();
+
+</script>
+</body></html>
