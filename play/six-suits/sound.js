@@ -117,13 +117,13 @@
   function boot() {
     const tools = document.querySelector(".tools");
     if (tools && !document.getElementById("btnSound")) { btn = document.createElement("button"); btn.className = "tbtn"; btn.id = "btnSound"; btn.type = "button";
-      const home = tools.querySelector('a[href="index.html"]'); home ? home.after(btn) : tools.prepend(btn);
+      const home = tools.querySelector('a[href="./"]'); home ? home.after(btn) : tools.prepend(btn);
       btn.onclick = () => { const on = !(st.music || st.sfx); st.sfx = on; setMusic(on); }; paint(); }
     const kick = () => { ac(); if (st.music) music(); };
     ["pointerdown", "keydown"].forEach(t => document.addEventListener(t, kick, { once: true, capture: true }));
     document.addEventListener("visibilitychange", () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
     window.addEventListener("pagehide", savePos);
-    document.querySelectorAll('a[href="index.html"]').forEach(a => a.addEventListener("click", savePos));
+    document.querySelectorAll('a[href="./"]').forEach(a => a.addEventListener("click", savePos));
     try { if (st.music && sessionStorage.getItem("ss-music-pos")) { const c = ac(); if (c && c.state === "running") music(); } } catch (e) {}
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
