@@ -455,3 +455,10 @@ h1,h2,h3,.h1,.h2,.h3{text-wrap:balance}
 .prose p,.prose li{text-wrap:pretty}
 .prose h2,.prose h3{text-wrap:balance}
 .prose>p,.prose>ul{max-width:860px}
+
+/* "Ready to let loose" bunny: clean still with a smooth pop instead of the jittery loop */
+.bun-scene.pop img{transform-origin:50% 90%;animation:bun-pop 2.8s cubic-bezier(.34,1.56,.64,1) infinite;will-change:transform}
+.bun-scene.pop.mirror img{animation-name:bun-pop-m}
+@keyframes bun-pop{0%,55%,100%{transform:translateY(0) scale(1)}65%{transform:translateY(-10px) scale(1.04)}80%{transform:translateY(0) scale(.98)}}
+@keyframes bun-pop-m{0%,55%,100%{transform:scaleX(-1) translateY(0)}65%{transform:scaleX(-1.04) translateY(-10px) scaleY(1.04)}80%{transform:scaleX(-.98) translateY(0) scaleY(.98)}}
+@media (prefers-reduced-motion:reduce){.bun-scene.pop img{animation:none}}
