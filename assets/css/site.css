@@ -435,3 +435,22 @@ h1,h2,h3,.h1,.h2,.h3{text-wrap:balance}
 /* Eye flow: mirror a bunny so he faces the copy he sits beside */
 .bun-scene.mirror video,.bun-scene.mirror img{transform:scaleX(-1)}
 .bun-scene.anim.mirror video{transform:scale(-1.12,1.12)}
+
+/* Games for every table */
+.tables{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:900px){.tables{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.tables{grid-template-columns:1fr}}
+.tables .t{background:#fff;border:3px solid var(--ocean-deep,#1B2B44);border-radius:18px;padding:20px 22px}
+.tables h3{margin:0 0 6px;font-size:22px}
+.tables p{margin:0;text-wrap:pretty}
+.tables a{font-weight:700}
+/* FAQ */
+.faq{display:grid;gap:12px;max-width:860px}
+.faq details{background:#fff;border:3px solid var(--ocean-deep,#1B2B44);border-radius:16px;padding:16px 20px}
+.faq summary{cursor:pointer;font-weight:800;font-size:19px;list-style:none;text-wrap:balance}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:right;font-size:24px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:10px 0 0;text-wrap:pretty}
+.prose p,.prose li{text-wrap:pretty}
+.prose h2,.prose h3{text-wrap:balance}
