@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Please and Thank You, Cheese and Crackers | Play Free | Bunny Box</title>
+<meta name="description" content="Play Please and Thank You, Cheese and Crackers free in your browser: round crackers vs square saltines on a picnic blanket. Play the bot or a friend across the table.">
+<link rel="canonical" href="https://playbunnybox.com/play/cheese-and-crackers/">
+<link rel="icon" type="image/png" href="../../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff1d7;--ink:#5a3419;--soft:#8a6243;--panel:#fffaf0;--line:#ecd6ad;--red:#c8312b;--ched:#f28c28;--gold:#d9a441;--crust:#5a3419}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:800 15px Nunito,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:12px;border:2.5px solid var(--crust);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--crust)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--crust)}
+button:focus-visible{outline:3px solid var(--ched);outline-offset:2px}
+button.main{background:var(--red);color:#fff}
+button.ched{background:var(--ched);color:#2b1608}
+button:disabled{opacity:.45;cursor:default;transform:none}
+.script{font-family:"Caveat Brush",cursive;font-weight:400}
+
+/* home */
+#home{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-block:24px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));text-align:center}
+#home>img{width:min(440px,88vw);filter:drop-shadow(0 8px 10px rgba(90,52,25,.25))}
+.tag{font-size:26px;line-height:1.1;margin:0 0 4px}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(440px,100%)}
+.picks button{min-height:74px;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.picks small{font:600 13px Nunito,sans-serif;opacity:.85}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+details{width:min(440px,100%);text-align:left;background:var(--panel);border:2.5px solid var(--crust);border-radius:14px;padding:10px 16px}
+summary{cursor:pointer;font-weight:900;min-height:28px}
+details ul{margin:8px 0 4px;padding-left:20px}details li{margin:4px 0}
+.small{font-size:13px;color:var(--soft)}
+
+/* game */
+#game{height:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding-block:4px 6px;padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}
+.pane{width:min(600px,100%);background:var(--panel);border:2.5px solid var(--line);border-radius:16px;padding:6px 10px;display:grid;gap:4px;transition:border-color .2s}
+.pane.on{border-color:var(--ched);box-shadow:0 0 0 3px rgba(242,140,40,.25)}
+.pane.flip{transform:rotate(180deg)}
+.who{display:flex;align-items:center;gap:10px}
+.who b{font:900 18px Nunito,sans-serif}
+.who svg{width:30px;height:30px;flex:none}
+.slots{margin-left:auto;display:flex;gap:5px}
+.slot{width:26px;height:22px}
+.say{font-size:15px;min-height:22px}
+.say.big{font:400 26px/1.1 "Caveat Brush",cursive}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts:empty{display:none}
+.acts button{min-height:38px;padding:6px 12px;font-size:14px}
+.wrap{flex:1;min-height:0;width:100%;container-type:size;display:grid;place-items:center}
+#board{width:min(100cqw,100cqh,600px);height:min(100cqw,100cqh,600px);display:block;border-radius:6px;touch-action:manipulation;cursor:pointer;box-shadow:0 6px 0 rgba(90,52,25,.25)}
+#game .mini{display:flex;justify-content:center;width:100%}
+#game .mini img{height:38px;width:auto;max-width:70%}
+.series{font-size:13px;color:var(--soft);white-space:nowrap}
+footer{margin-top:8px;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--soft)}footer img{height:56px;width:auto}footer span{white-space:nowrap}footer a{color:#1b5e9c;font-weight:900}
+@media(prefers-reduced-motion:no-preference){#board g.moved{animation:pop .25s ease-out}.pane{transition:border-color .2s,box-shadow .2s}}
+@keyframes pop{from{transform:scale(.8);transform-origin:center;transform-box:fill-box}to{transform:scale(1);transform-origin:center;transform-box:fill-box}}
+</style>
+
+<div id="home">
+  <img src="logo.png" alt="Please and Thank You, Cheese and Crackers">
+  <p class="tag script">Instead of chess and checkers, play cheese and crackers.</p>
+  <div class="picks">
+    <button class="main" id="botBtn">Play the bot<small>Solo vs saltines</small></button>
+    <button class="ched" id="friendBtn">Play a friend<small>Across the table</small></button>
+  </div>
+  <div class="row">
+    <button id="lvlHome">Bot: normal</button>
+    <button id="resumeBtn" hidden>Back to the game</button>
+  </div>
+  <details>
+    <summary>How to play</summary>
+    <ul>
+      <li>One move a turn, one square.</li>
+      <li>Crackers move diagonally, any direction. Cheese moves straight: up, down, left or right.</li>
+      <li>Anyone can move any loose cheese, even to pull it away from the other side.</li>
+      <li>No jumping. Pieces block each other.</li>
+      <li>Slide a cheese onto one of your crackers to start a sandwich. That stack is stuck in the mud: it can't move.</li>
+      <li>Land another of your crackers on it to finish the sandwich. It's eaten and leaves the board.</li>
+      <li>First to eat three sandwiches wins. If you can't move on your turn, you lose.</li>
+      <li>Stuck? Offer a draw. Ten turns each with no sandwich eaten is also a draw.</li>
+    </ul>
+    <p class="small">Tap a piece to see where it can go, then tap a highlighted square. Who goes first swaps each game. With a friend, lay the phone flat: crackers sit at the bottom, saltines at the top, and each side's words face its player.</p>
+  </details>
+  <footer><img src="bunnybox.png" alt=""><span>A <a href="https://playbunnybox.com">Bunny Box</a> game</span></footer>
+</div>
+
+<div id="game" hidden>
+  <div class="mini"><img src="title.png" alt="Cheese and Crackers"></div>
+  <div class="pane" id="paneS">
+    <div class="who"><svg viewBox="0 0 100 100" id="iconS"></svg><b id="nameS">Saltines</b><span class="slots" id="slotsS"></span></div>
+    <div class="say" id="sayS"></div>
+    <div class="acts" id="actsS"></div>
+  </div>
+  <div class="wrap"><svg id="board" viewBox="-26 -26 852 852" role="img" aria-label="Game board"></svg></div>
+  <div class="pane" id="paneR">
+    <div class="who"><svg viewBox="0 0 100 100" id="iconR"></svg><b id="nameR">You</b><span class="series" id="series"></span><span class="slots" id="slotsR"></span></div>
+    <div class="say" id="sayR"></div>
+    <div class="acts" id="actsR"></div>
+  </div>
+</div>
+
+<script>
+{
+const N=8, GOAL=3, DRAW_PLIES=20;
+const DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]], ORTH=[[1,0],[-1,0],[0,1],[0,-1]];
+const red=(r,c)=>(r+c)%2===1, inb=(r,c)=>r>=0&&r<N&&c>=0&&c<N, k=(r,c)=>r*N+c;
+const $=id=>document.getElementById(id);
+const other=t=>t==='R'?'S':'R';
+let S;
+
+function fresh(first){
+  const b=Array(64).fill(null);
+  for(const r of [0,1])for(let c=0;c<N;c++)if(red(r,c))b[k(r,c)]={t:'C',o:'S'};
+  for(const r of [6,7])for(let c=0;c<N;c++)if(red(r,c))b[k(r,c)]={t:'C',o:'R'};
+  for(const [r,c] of [[3,1],[3,3],[3,5],[4,6],[4,4],[4,2]])b[k(r,c)]={t:'K'};
+  return {b,turn:first,first,score:{R:0,S:0},over:null,reason:'',sel:null,last:null,hist:[],moves:0,since:0,offer:null,log:''};
+}
+function moves(b,t){
+  const out=[];
+  for(let i=0;i<64;i++){
+    const p=b[i]; if(!p)continue;
+    const r=Math.floor(i/N),c=i%N;
+    if(p.t==='C'&&p.o===t){
+      for(const [dr,dc] of DIAG){const q=[r+dr,c+dc];if(!inb(...q))continue;const j=k(...q),x=b[j];
+        if(!x)out.push({k:'mv',f:i,to:j});else if(x.t==='S'&&x.o===t)out.push({k:'eat',f:i,to:j});}
+    }else if(p.t==='K'){
+      for(const [dr,dc] of ORTH){const q=[r+dr,c+dc];if(!inb(...q))continue;const j=k(...q),x=b[j];
+        if(!x)out.push({k:'mv',f:i,to:j});else if(x.t==='C'&&x.o===t)out.push({k:'stack',f:i,to:j});}
+    }
+  }
+  return out;
+}
+function apply(b,m,t){
+  const n=b.slice();
+  if(m.k==='mv'){n[m.to]=n[m.f];n[m.f]=null;}
+  else if(m.k==='stack'){n[m.f]=null;n[m.to]={t:'S',o:t};}
+  else{n[m.f]=null;n[m.to]=null;}
+  return n;
+}
+
+/* bot brain (unchanged from the playtest build) */
+function crackerDist(b,t,target){
+  const seen=new Set(),q=[];
+  b.forEach((p,i)=>{if(p&&p.t==='C'&&p.o===t){seen.add(i);q.push([i,0]);}});
+  while(q.length){const [i,d]=q.shift();const r=Math.floor(i/N),c=i%N;
+    for(const [dr,dc] of DIAG){const rr=r+dr,cc=c+dc;if(!inb(rr,cc))continue;const j=k(rr,cc);if(seen.has(j))continue;
+      if(j===target)return d+1; if(b[j])continue; seen.add(j); q.push([j,d+1]);}}
+  return null;
+}
+function cheeseDists(b,t){
+  const mine=new Set();b.forEach((p,i)=>{if(p&&p.t==='C'&&p.o===t)mine.add(i)});
+  const res=[];
+  b.forEach((p,i)=>{if(!p||p.t!=='K')return;
+    const seen=new Set([i]),q=[[i,0]];let best=99;
+    outer:while(q.length){const [x,d]=q.shift();const r=Math.floor(x/N),c=x%N;
+      for(const [dr,dc] of ORTH){const rr=r+dr,cc=c+dc;if(!inb(rr,cc))continue;const j=k(rr,cc);if(seen.has(j))continue;
+        if(mine.has(j)){best=d+1;break outer;} if(b[j])continue; seen.add(j); q.push([j,d+1]);}}
+    res.push(best);});
+  return res.sort((a,b)=>a-b);
+}
+function sideVal(b,t,score){
+  let v=1000*score[t];const stacks=[];let loose=0;
+  b.forEach((p,i)=>{if(!p)return;if(p.t==='S'&&p.o===t)stacks.push(i);if(p.t==='C'&&p.o===t)loose++;});
+  v+=150*stacks.length;
+  for(const s of stacks){const d=crackerDist(b,t,s);v+=d===null?0:120/(1+d);}
+  const need=Math.min(GOAL-score[t]-stacks.length,Math.floor(loose/2));
+  if(need>0)for(const d of cheeseDists(b,t).slice(0,need))v+=d>=99?0:40/(1+d);
+  return v;
+}
+function botPick(){
+  const ms=moves(S.b,'S');if(!ms.length)return null;
+  const eats=ms.filter(m=>m.k==='eat');if(eats.length)return eats[0];
+  const easy=S.level==='easy';
+  if(Math.random()<(easy?0.25:0.05))return ms[Math.floor(Math.random()*ms.length)];
+  let best=-1e9,pick=ms[0];
+  for(const m of ms){const sc={...S.score};const nb=apply(S.b,m,'S');
+    const v=sideVal(nb,'S',sc)-sideVal(nb,'R',sc)+Math.random()*(easy?80:6);
+    if(v>best){best=v;pick=m;}}
+  return pick;
+}
+
+/* pieces, in the logo's style: brown outlines, flat fills, one light edge */
+const OUT='#5a3419';
+function scallop(cx,cy,R,n,d){let p='';for(let i=0;i<=n*8;i++){const a=i/(n*8)*Math.PI*2,rr=R+d*Math.cos(a*n);p+=(i?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1);}return p+'Z';}
+function sqScallop(cx,cy,h,n,d){const pts=[];const side=(x0,y0,x1,y1,nx,ny)=>{for(let i=0;i<n*6;i++){const t=i/(n*6),w=d*Math.abs(Math.sin(t*Math.PI*n));pts.push([x0+(x1-x0)*t+nx*w,y0+(y1-y0)*t+ny*w]);}};
+  side(cx-h,cy-h,cx+h,cy-h,0,-1);side(cx+h,cy-h,cx+h,cy+h,1,0);side(cx+h,cy+h,cx-h,cy+h,0,1);side(cx-h,cy+h,cx-h,cy-h,-1,0);
+  return 'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';}
+function spr(n,cx,cy,d,rot=0){return `<g transform="rotate(${rot} ${cx} ${cy})"><image href="${n}.png" x="${cx-d/2+3}" y="${cy-d/2+6}" width="${d}" height="${d}" opacity=".28" style="filter:brightness(0)"/><image href="${n}.png" x="${cx-d/2}" y="${cy-d/2}" width="${d}" height="${d}"/></g>`;}
+const ritz=(cx,cy,R)=>spr('ritz',cx,cy,R*2.2);
+const salt=(cx,cy,h)=>spr('salt',cx,cy,h*2.35);
+const cheese=(cx,cy,h,rot=0)=>spr('cheese',cx,cy,h*2.2,rot);
+const icon=t=>t==='R'?ritz(48,48,38):salt(48,48,34);
+
+/* board: gingham blanket, red and cream checks with woven stripes */
+const CELL=100;
+const O=64.38,DEFS=`<image href="board.jpg" x="${-O}" y="${-O}" width="${800+2*O}" height="${800+2*O}"/>`;
+
+function mover(){return S.turn;}
+function draw(){
+  const b=S.b, t=mover(), human=S.mode==='friend'||t==='R';
+  const legal=S.sel!==null?moves(b,t).filter(m=>m.f===S.sel):[];
+  let g=DEFS;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    const x=c*CELL,y=r*CELL,i=k(r,c);
+    if(S.last&&(S.last.f===i||S.last.to===i))g+=`<rect x="${x+5}" y="${y+5}" width="${CELL-10}" height="${CELL-10}" rx="8" fill="none" stroke="#5a3419" stroke-opacity=".55" stroke-width="5" stroke-dasharray="12 8"/>`;
+    if(S.sel===i)g+=`<rect x="${x+4}" y="${y+4}" width="${CELL-8}" height="${CELL-8}" rx="10" fill="rgba(242,140,40,.25)" stroke="#f28c28" stroke-width="8"/>`;
+  }
+  b.forEach((p,i)=>{if(!p)return;const r=Math.floor(i/N),c=i%N,cx=c*CELL+50,cy=r*CELL+50;
+    const cls=S.last&&S.last.to===i?' class="moved"':'';
+    if(p.t==='C')g+=`<g${cls}>${p.o==='R'?ritz(cx,cy,36):salt(cx,cy,32)}</g>`;
+    else if(p.t==='K')g+=`<g${cls}>${cheese(cx,cy,30,(i*37)%14-7)}</g>`;
+    else g+=`<g${cls}>${p.o==='R'?ritz(cx,cy+4,36):salt(cx,cy+4,32)}${cheese(cx,cy-4,22,12)}</g>`;
+  });
+  if(human&&!S.over)for(const m of legal){const r=Math.floor(m.to/N),c=m.to%N,cx=c*CELL+50,cy=r*CELL+50;
+    g+=m.k==='mv'?`<circle cx="${cx}" cy="${cy}" r="16" fill="#f28c28" stroke="#5a3419" stroke-width="4"/>`:`<circle cx="${cx}" cy="${cy}" r="44" fill="none" stroke="#f28c28" stroke-width="8" stroke-dasharray="16 10"/>`;}
+  $('board').innerHTML=g;
+  paint();
+}
+
+const names=()=>S.mode==='bot'?{R:'You',S:'Saltine bot'}:{R:'Crackers',S:'Saltines'};
+function slotSvg(full){return `<svg class="slot" viewBox="0 0 52 44">${full?`<rect x="6" y="18" width="40" height="18" rx="5" fill="#f6dfa8" stroke="${OUT}" stroke-width="3"/><rect x="8" y="13" width="36" height="9" rx="3" fill="#f28c28" stroke="${OUT}" stroke-width="3"/><ellipse cx="26" cy="11" rx="20" ry="8" fill="#d9a441" stroke="${OUT}" stroke-width="3"/>`:`<rect x="5" y="9" width="42" height="27" rx="7" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="3" stroke-dasharray="6 5"/>`}</svg>`;}
+function hint(t){
+  if(S.sel===null)return S.moves<2?'Your turn: tap a cracker or a cheese.':'Your turn.';
+  return S.b[S.sel].t==='K'?'Cheese: tap a square straight up, down, left or right.':'Cracker: tap a diagonal square.';}
+function fmtOver(t){
+  if(S.over==='draw')return 'Draw!';
+  if(S.mode==='bot')return S.over==='R'?'You win!':'The saltines win.';
+  return S.over===t?'You win!':'They win this one.';}
+function paint(){
+  const nm=names();
+  for(const t of ['R','S']){
+    $('name'+t).textContent=nm[t];
+    $('icon'+t).innerHTML=icon(t);
+    $('slots'+t).innerHTML=Array.from({length:GOAL},(_,i)=>slotSvg(i<S.score[t])).join('');
+    $('pane'+t).classList.toggle('on',!S.over&&S.turn===t);
+  }
+  $('paneS').classList.toggle('flip',S.mode==='friend');
+  const w=S.wins;$('series').textContent=`Series ${w.R}-${w.S}`+(w.draw?`, ${w.draw} drawn`:'');
+  const stall=!S.over&&S.since>=10?` No sandwich eaten lately: draw in ${Math.ceil((DRAW_PLIES-S.since)/2)} more turns each.`:'';
+  const say={R:'',S:''},acts={R:[],S:[]},big={R:false,S:false};
+  for(const t of ['R','S']){
+    const bot=S.mode==='bot'&&t==='S';
+    if(S.over){say[t]=fmtOver(t);big[t]=true;}
+    else if(S.offer){say[t]=S.offer===t?'Draw offered. Waiting for an answer.':'They offer a draw. Agree that nobody can finish a sandwich?';}
+    else if(S.turn===t)say[t]=bot?'Thinking…':hint(t)+stall;
+    else say[t]=bot?(S.log||'Your move, cracker.'):(S.log?S.log+' ':'')+(S.mode==='friend'?'Their turn.':'');
+  }
+  // buttons
+  if(S.mode==='bot'){
+    if(S.over)acts.R.push(['rematch','Rematch','main']);
+    else{acts.R.push(['undo','Undo','',!S.hist.length]);acts.R.push(['offer','Offer a draw','',S.turn!=='R'||S.moves===0]);}
+    acts.R.push(['lvl',S.level==='easy'?'Bot: easy':'Bot: normal','']);acts.R.push(['menu','Menu','']);
+  }else{
+    for(const t of ['R','S']){
+      if(S.over)acts[t].push(['rematch','Rematch','main']);
+      else if(S.offer&&S.offer!==t){acts[t].push(['accept','Agree to draw','ched']);acts[t].push(['decline','Play on','']);}
+      else if(!S.offer)acts[t].push(['offer','Offer a draw','',S.turn!==t||S.moves===0]);
+    }
+    acts.R.push(['menu','Menu','']);
+  }
+  for(const t of ['R','S']){
+    const el=$('say'+t);el.textContent=say[t]+(S.over?` ${S.score.R}-${S.score.S}.`+(S.reason?' '+S.reason:''):'');
+    el.classList.toggle('big',big[t]);
+    $('acts'+t).innerHTML=acts[t].map(([a,l,c,dis])=>`<button data-a="${a}" data-t="${t}" class="${c}"${dis?' disabled':''}>${l}</button>`).join('');
+  }
+  $('lvlHome').textContent=S.level==='easy'?'Bot: easy':'Bot: normal';
+}
+
+function describe(m,t,b){const who=S.mode==='bot'?(t==='R'?'You':'The bot'):names()[t];const p=b[m.f];
+  if(m.k==='eat')return `${who} finished a sandwich!`;
+  if(m.k==='stack')return `${who} started a sandwich. It's stuck in the mud.`;
+  return `${who} moved ${p.t==='K'?'a cheese':'a cracker'}.`;}
+function play(m,t){
+  S.log=describe(m,t,S.b);
+  S.b=apply(S.b,m,t);S.last=m;S.moves++;
+  if(m.k==='eat'){S.score[t]++;S.since=0;}else S.since++;
+  S.sel=null;
+  if(S.score[t]>=GOAL){finish(t,'');return;}
+  if(S.since>=DRAW_PLIES){finish('draw','Ten turns each with no sandwich eaten.');return;}
+  S.turn=other(t);
+  if(!moves(S.b,S.turn).length){finish(t,`${names()[S.turn]} had no legal move.`);return;}
+  draw();
+  if(S.mode==='bot'&&S.turn==='S')setTimeout(botTurn,550);
+}
+function finish(w,reason){S.over=w;S.reason=reason;S.offer=null;if(w==='draw')S.wins.draw++;else S.wins[w]++;draw();}
+function botAgrees(){if(S.since<10||S.score.S>S.score.R)return false;return !S.b.some(p=>p&&p.t==='S'&&p.o==='S');}
+function botTurn(){if(S.over||S.mode!=='bot'||S.turn!=='S')return;const m=botPick();if(m)play(m,'S');}
+
+$('board').addEventListener('click',e=>{
+  const t=S.turn;
+  if(S.over||S.offer||(S.mode==='bot'&&t!=='R'))return;
+  const r0=$('board').getBoundingClientRect(),VB=26,V=800+2*VB;
+  const c=Math.floor(((e.clientX-r0.left)/r0.width*V-VB)/CELL),r=Math.floor(((e.clientY-r0.top)/r0.height*V-VB)/CELL);
+  if(!inb(r,c))return;const i=k(r,c),p=S.b[i];
+  if(S.sel!==null){const m=moves(S.b,t).find(m=>m.f===S.sel&&m.to===i);
+    if(m){if(S.mode==='bot')S.hist.push(JSON.stringify({b:S.b,score:S.score,last:S.last,moves:S.moves,turn:S.turn,since:S.since,log:S.log}));play(m,t);return;}}
+  const canPick=p&&((p.t==='C'&&p.o===t)||p.t==='K')&&moves(S.b,t).some(m=>m.f===i);
+  S.sel=canPick&&S.sel!==i?i:null;draw();
+});
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-a]');if(!btn)return;const a=btn.dataset.a,t=btn.dataset.t;
+  if(a==='menu'){showHome();return;}
+  if(a==='lvl'){S.level=S.level==='easy'?'normal':'easy';paint();return;}
+  if(a==='rematch'){newGame(S.mode,other(S.first));return;}
+  if(a==='undo'){if(!S.hist.length)return;Object.assign(S,JSON.parse(S.hist.pop()));S.sel=null;S.log='Undone.';draw();return;}
+  if(a==='offer'){
+    if(S.mode==='bot'){if(botAgrees()){S.log='The bot agreed to a draw.';finish('draw','You both agreed nobody can finish a sandwich.');}
+      else{S.log=`The bot says play on. Ten turns each with no sandwich eaten makes it a draw (${Math.ceil((DRAW_PLIES-S.since)/2)} to go).`;paint();}}
+    else{S.offer=t;S.sel=null;draw();}
+    return;}
+  if(a==='accept'){finish('draw','You both agreed nobody can finish a sandwich.');return;}
+  if(a==='decline'){S.offer=null;S.log='Play on!';draw();return;}
+});
+
+function newGame(mode,first){
+  const keep=S&&S.mode===mode?S.wins:{R:0,S:0,draw:0};
+  const level=S?S.level:'normal';
+  S=Object.assign(fresh(first),{mode,wins:keep,level});
+  S.log=mode==='bot'?(first==='R'?'You go first.':'The bot goes first.'):`${names()[first]} go first.`;
+  showGame();draw();
+  if(mode==='bot'&&S.turn==='S')setTimeout(botTurn,700);
+}
+function showHome(){$('home').hidden=false;$('game').hidden=true;$('resumeBtn').hidden=!(S&&S.mode&&!S.over&&S.moves>0);paint();}
+function showGame(){$('home').hidden=true;$('game').hidden=false;}
+$('botBtn').addEventListener('click',()=>newGame('bot',S&&S.mode==='bot'?other(S.first):'R'));
+$('friendBtn').addEventListener('click',()=>newGame('friend',S&&S.mode==='friend'?other(S.first):'R'));
+$('resumeBtn').addEventListener('click',()=>{showGame();draw();if(S.mode==='bot'&&S.turn==='S'&&!S.over)setTimeout(botTurn,500);});
+$('lvlHome').addEventListener('click',()=>{S.level=S.level==='easy'?'normal':'easy';paint();});
+
+function start(data){
+  if(data&&data.b&&data.mode){S=data;S.sel=null;S.offer=S.offer||null;showGame();draw();if(!S.over&&S.mode==='bot'&&S.turn==='S')setTimeout(botTurn,650);}
+  else{S=Object.assign(fresh('R'),{mode:null,wins:{R:0,S:0,draw:0},level:'normal'});showHome();}
+}
+start({});
+}
+</script>

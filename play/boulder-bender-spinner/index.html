@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Boulder Bender Spinner | Spin Free | Bunny Box</title>
+<meta name="description" content="The free Boulder Bender spinner app. Tap Spin to call a hand or foot and a hold color, then see the move for every grade. Works on any phone.">
+<link rel="canonical" href="https://playbunnybox.com/play/boulder-bender-spinner/">
+<link rel="icon" type="image/png" href="../../favicon.png">
+<meta name="theme-color" content="#2B2433">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,900;1,900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#2B2433;--white:#fff;--c:#2B2433;--on:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--c);color:var(--white);font:500 16px/1.45 Archivo,system-ui,sans-serif;transition:background-color .45s ease;
+  padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main{max-width:560px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:16px}
+h1{margin:4px 0 0;line-height:0}
+h1 img{width:min(220px,60vw);height:auto;background:#fff;border-radius:22px;padding:8px 14px;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.board{position:relative;width:min(92vw,62vh,520px);aspect-ratio:1;border-radius:7.5%;box-shadow:0 10px 30px rgba(0,0,0,.45);background:var(--ink)}
+.board>img{width:100%;height:100%;display:block;border-radius:7.5%}
+.arrow{position:absolute;left:50%;top:50%;width:13%;height:44%;margin-left:-6.5%;margin-top:-44%;transform-origin:50% 100%;transform:rotate(0deg);pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.arrow svg{width:100%;height:100%;display:block}
+button{font:900 18px Archivo,system-ui,sans-serif;cursor:pointer;border:0;border-radius:999px}
+#spin{background:#fff;color:var(--ink);font-size:24px;letter-spacing:.02em;padding:16px 44px;min-height:60px;box-shadow:0 5px 0 rgba(0,0,0,.35);text-transform:uppercase;font-style:italic}
+#spin:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+#spin:disabled{opacity:.6;cursor:default}
+#spin:focus-visible,.move:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.result{width:100%;text-align:center;min-height:64px}
+.call{text-wrap:balance;font:italic 900 clamp(26px,7vw,38px)/1.05 Archivo,sans-serif;text-transform:uppercase;margin:0;color:var(--on)}
+.hint{text-wrap:balance;margin:4px 0 0;opacity:.85;color:var(--on)}
+.rings{width:100%;display:grid;gap:10px}
+.ring{display:grid;grid-template-columns:78px 1fr 1fr;gap:8px;align-items:center}
+.ring b{font:900 14px Archivo,sans-serif;background:rgba(0,0,0,.35);color:#fff;border-radius:999px;padding:6px 0;text-align:center}
+.move{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.25);border-radius:14px;padding:10px 8px;min-height:48px;font-size:16px;font-weight:700;transition:background .2s,color .2s,opacity .2s}
+.move.lit{background:#fff;color:var(--ink);border-color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.move.dim{opacity:.45}
+.ring.vb{grid-template-columns:78px 1fr}
+.ring.vb span{font-weight:700;color:var(--on)}
+details{width:100%;background:rgba(0,0,0,.28);border-radius:16px;padding:12px 16px}
+summary{cursor:pointer;font-weight:900;font-size:18px;min-height:28px}
+details ol{margin:10px 0 4px;padding-left:22px}details li{margin:6px 0}
+footer{display:flex;align-items:center;gap:10px;opacity:.9;padding:8px 0 4px}
+footer img{width:44px;height:auto}
+footer a{color:#fff;font-weight:900}
+dialog{border:0;border-radius:20px;padding:22px 22px 18px;max-width:min(92vw,420px);background:#fff;color:var(--ink)}
+dialog::backdrop{background:rgba(20,16,26,.7)}
+dialog h2{margin:0 0 4px;font:italic 900 28px Archivo,sans-serif;text-transform:uppercase}
+dialog .band{margin:0 0 10px;font-weight:900;color:#6A3D9A}
+dialog p{margin:0 0 16px;font-size:18px}
+dialog button{background:var(--ink);color:#fff;padding:12px 26px;min-height:48px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<main>
+<h1><img src="../../assets/img/boulder-bender-logo.webp" alt="Boulder Bender" width="440" height="220"></h1>
+<div class="board">
+  <img src="spinner.webp" alt="The Boulder Bender spinner: four limb corners, each with four hold colors and moves for every grade" width="900" height="900">
+  <div class="arrow" id="arrow" aria-hidden="true"><svg viewBox="0 0 40 140"><path d="M20 2 L38 40 L27 40 L27 134 Q27 138 23 138 L17 138 Q13 138 13 134 L13 40 L2 40 Z" fill="#fff" stroke="#2B2433" stroke-width="3" stroke-linejoin="round"/></svg></div>
+</div>
+<button id="spin" type="button">Spin</button>
+<div class="result" aria-live="polite"><p class="call" id="call">Ready to climb?</p><p class="hint" id="hint">Tap Spin to call a hand or foot and a hold color.</p></div>
+<div class="rings" id="rings">
+  <div class="ring vb"><b>VB–V0</b><span id="vbtext">Just the color. Put that limb on a hold with that color’s dot.</span></div>
+  <div class="ring"><b>V1–V3</b><button class="move" type="button" data-band="1" data-i="0"></button><button class="move" type="button" data-band="1" data-i="1"></button></div>
+  <div class="ring"><b>V4–V6</b><button class="move" type="button" data-band="2" data-i="0"></button><button class="move" type="button" data-band="2" data-i="1"></button></div>
+  <div class="ring"><b>V7+</b><button class="move" type="button" data-band="3" data-i="0"></button><button class="move" type="button" data-band="3" data-i="1"></button></div>
+</div>
+<details>
+  <summary>How to play</summary>
+  <ol>
+    <li>Mark holds on the wall with the four sticker colors.</li>
+    <li>Pick your grade ring. Beginners just match colors.</li>
+    <li>Everyone starts on the ground with no limbs on the wall.</li>
+    <li>Spin. Move the called limb to a hold of the called color, using the lit move for your grade. Each spin puts one more limb up until all four are on.</li>
+    <li>Keep spinning. One limb per hold, no jumping.</li>
+    <li>Fall, touch the floor or skip a call and you’re out. Last climber on the wall wins.</li>
+  </ol>
+</details>
+<footer><img src="bunnybox.webp" alt="" width="160" height="160"><span>A <a href="https://playbunnybox.com/games/boulder-bender/">Bunny Box</a> game</span></footer>
+</main>
+<dialog id="pop" aria-labelledby="popTitle"><h2 id="popTitle"></h2><p class="band" id="popBand"></p><p id="popText"></p><form method="dialog"><button>Got it</button></form></dialog>
+<script>
+(function(){
+  var COLORS=[{n:'Orange',h:'#CC5500',on:'#fff'},{n:'Teal',h:'#00808A',on:'#fff'},{n:'Purple',h:'#6A3D9A',on:'#fff'},{n:'Lime',h:'#9BD43A',on:'#2B2433'}];
+  // Quadrants clockwise from the top: right hand, right foot, left foot, left hand.
+  // Each quadrant has four slots (22.5 deg each), colors clockwise orange, teal, purple, lime.
+  // Move sets alternate by slot, read off the spinner art.
+  var A=['Palm','Gaston','Straight arm'], B=['Sidepull','Undercling','Two fingers'];
+  var C=['High step','Heel hook','Toe hook'], D=['Toe tip','Drop knee','Rockover'];
+  var Q=[{limb:'Right hand',sets:[A,B,A,B],pair:[A,B]},{limb:'Right foot',sets:[C,D,C,D],pair:[C,D]},{limb:'Left foot',sets:[D,C,D,C],pair:[C,D]},{limb:'Left hand',sets:[B,A,B,A],pair:[A,B]}];
+  var INFO={'Sidepull':'Grab the side and lean your body away from it.','Palm':'Open palm flat on the hold, push down. No gripping.','Undercling':'Grab underneath, palm up, and pull toward your belly.','Gaston':'Thumb down, elbow out, push the hold sideways.','Two fingers':'Only two fingers on the hold.','Straight arm':'Hang off the hold with your arm locked straight. No bending.','High step':'Foot goes on the hold at hip height or higher.','Toe tip':'Only the tip of your shoe touches the hold.','Heel hook':'Hook your heel over the hold and pull with your leg.','Drop knee':'Stand on the outside edge and twist your knee toward the floor.','Toe hook':'Hook your toes under the hold and pull back.','Rockover':'Foot high on the hold, then shift your weight over it.'};
+  var BANDS=['','V1–V3','V4–V6','V7+'];
+  var arrow=document.getElementById('arrow'),spin=document.getElementById('spin'),call=document.getElementById('call'),hint=document.getElementById('hint');
+  var moves=[].slice.call(document.querySelectorAll('.move'));
+  var pop=document.getElementById('pop');
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var angle=0,cur=null;
+  function setPair(q,set){
+    moves.forEach(function(m){var band=+m.dataset.band,i=+m.dataset.i,name=q.pair[i][band-1];m.textContent=name;m.dataset.move=name;
+      var lit=set&&set[band-1]===name;m.classList.toggle('lit',!!lit);m.classList.toggle('dim',!!set&&!lit);m.setAttribute('aria-pressed',lit?'true':'false');});
+  }
+  setPair(Q[0],null);
+  function land(slot){
+    var q=Q[Math.floor(slot/4)],k=slot%4,c=COLORS[k],set=q.sets[k];
+    cur={q:q,c:c,set:set};
+    document.body.style.setProperty('--c',c.h);document.body.style.setProperty('--on',c.on);
+    var meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=c.h;
+    call.textContent=q.limb+' · '+c.n;
+    hint.textContent='Tap a lit move to see how to do it.';
+    document.getElementById('vbtext').textContent='Put your '+q.limb.toLowerCase()+' on '+(c.n==='Orange'?'an ':'a ')+c.n.toLowerCase()+' hold.';
+    setPair(q,set);
+    if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
+    spin.disabled=false;spin.focus({preventScroll:true});
+  }
+  spin.addEventListener('click',function(){
+    spin.disabled=true;
+    var slot=Math.floor(Math.random()*16);
+    var target=slot*22.5+11.25+(Math.random()*12-6);   // stay off the dark dividers
+    var base=angle-(angle%360);
+    var next=base+360*(reduce?1:5)+target; if(next-angle<720&&!reduce)next+=360;
+    var dur=reduce?10:3200;
+    arrow.style.transition='transform '+dur+'ms cubic-bezier(.12,.7,.18,1)';
+    requestAnimationFrame(function(){arrow.style.transform='rotate('+next+'deg)';});
+    angle=next;
+    call.textContent='Spinning…';hint.textContent='\u00a0';
+    setTimeout(function(){land(slot);},dur+60);
+  });
+  moves.forEach(function(m){m.addEventListener('click',function(){
+    var name=m.dataset.move;document.getElementById('popTitle').textContent=name;
+    document.getElementById('popBand').textContent=BANDS[+m.dataset.band]+(cur?' · '+cur.q.limb:'');
+    document.getElementById('popText').textContent=INFO[name]||'';
+    if(pop.showModal)pop.showModal();
+  });});
+  pop.addEventListener('click',function(e){if(e.target===pop)pop.close();});
+})();
+</script>
+</body>
+</html>
