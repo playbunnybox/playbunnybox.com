@@ -1,0 +1,8 @@
+{
+  "last_run": "2026-12-20T07:32:00Z",
+  "changes": [
+    {"page": "games/boulder-bender/", "what": "Described as a training game in titles, descriptions and image alt text"},
+    {"page": "games/not-potato/", "what": "Rulebook PDF updated to the latest version"},
+    {"page": "play/", "what": "Tidied two source-code comments"}
+  ]
+}
