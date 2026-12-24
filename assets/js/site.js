@@ -71,9 +71,18 @@
       if (form.querySelector('.hp input') && form.querySelector('.hp input').value) { e.preventDefault(); return; }
       if (action.indexOf('REPLACE_WITH_FORM_ID') === -1) {
         e.preventDefault();
-        fetch(action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
-          .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
-          .then(function (j) { if (j && String(j.success) === 'false') throw new Error(); done(form); })
+        var send = function (url, body) {
+          return fetch(url, { method: 'POST', body: body, headers: { Accept: 'application/json' } })
+            .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+            .then(function (j) { if (j && String(j.success) === 'false') throw new Error(); });
+        };
+        var viaForms = function () { return send(action, new FormData(form)); };
+        // Insiders form: goes to the sign-up sheet once data-sheet is filled in, with the form service as backup
+        var sheet = form.getAttribute('data-sheet');
+        var btn = form.querySelector('[type="submit"]');
+        if (btn) btn.disabled = true;
+        (sheet ? send(sheet, new URLSearchParams(new FormData(form))).catch(viaForms) : viaForms())
+          .then(function () { done(form); })
           .catch(function () { mailto(form); });
         return;
       }
