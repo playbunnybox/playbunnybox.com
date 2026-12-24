@@ -509,7 +509,7 @@ h1,h2,h3,.h1,.h2,.h3{text-wrap:balance}
 @media (max-width:800px){.split,.split.flip{grid-template-columns:1fr}.split.flip>.split-media{order:0}.split-media .bun-scene.md{--bs:180px}.card-fan{height:260px}.card-fan img{width:130px}.mini-cta{justify-content:center;text-align:center}.mini-cta .btn-row{justify-content:center}}
 @media (prefers-reduced-motion:reduce){.card-fan img,.photo-grid a,.split-media .photo{transition:none}}
 /* Insiders page: the bunny reaching into the box */
-.page-head.insiders-hero{background-color:#E3A83A;background-position:right center;min-height:clamp(340px,40vw,640px)}
+.page-head.insiders-hero{background-color:#E3A83A;background-position:right center;min-height:clamp(340px,41vw,860px)}
 .insiders-hero h1{max-width:min(46vw,620px)}
 .insiders-hero .lead{max-width:min(40vw,460px)}
 .insiders-phone{display:none}
