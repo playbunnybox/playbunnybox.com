@@ -81,6 +81,7 @@
         var sheet = form.getAttribute('data-sheet');
         var btn = form.querySelector('[type="submit"]');
         if (btn) btn.disabled = true;
+        joinInsiders(form);
         (sheet ? send(sheet, new URLSearchParams(new FormData(form))).catch(viaForms) : viaForms())
           .then(function () { done(form); })
           .catch(function () { mailto(form); });
@@ -90,6 +91,20 @@
       mailto(form);
     });
   });
+  // Contact forms: a ticked Insiders box also adds them to the sign-up sheet, which sends the welcome email.
+  // The message email says "Join Insiders: Yes" too, so a sign-up is never lost if this fails.
+  var INSIDERS = 'https://script.google.com/macros/s/AKfycbyOsR2_5-5YIdL90LLClVNrR9yB_-s4iB8loAmYwkX7zdFXeEJAjBdijKWszlDZEGtR/exec';
+  function joinInsiders(form) {
+    var box = form.querySelector('[name="Join Insiders"]');
+    if (!box || !box.checked) return;
+    var first = form.querySelector('[name="Name"]').value.trim().split(/\s+/)[0];
+    fetch(INSIDERS, { method: 'POST', keepalive: true, body: new URLSearchParams({ Name: first, Email: form.querySelector('[name="Email"]').value }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        var p = form.parentNode.querySelector('.form-done p');
+        if (r.success && p) p.insertAdjacentText('beforeend', ' And welcome to the Insiders!');
+      }).catch(function () {});
+  }
   function done(form) {
     var d = form.parentNode.querySelector('.form-done');
     form.style.display = 'none';
@@ -103,6 +118,47 @@
     window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
     done(form);
   }
+
+  // Assembly line: point at, tap or tab to a stop and the game rolls there. Runs by itself until someone does.
+  document.querySelectorAll('[data-bunny-line]').forEach(function (line) {
+    var stops = [].slice.call(line.querySelectorAll('.ln-stop'));
+    var item = line.querySelector('.ln-item'), art = item.children, call = line.querySelector('.ln-call');
+    var still = reduce && reduce.matches, now = 0, seen = false, timer;
+    function place() {
+      var b = stops[now].querySelector('.ln-belt').getBoundingClientRect(), l = line.getBoundingClientRect();
+      var x = b.left - l.left - line.clientLeft + b.width / 2;
+      item.style.transform = 'translate(' + x + 'px,' + (b.top - l.top - line.clientTop + 36) + 'px)';
+      call.style.setProperty('--at', (x - call.offsetLeft - call.clientLeft) + 'px');
+    }
+    function go(i) {
+      now = i;
+      stops.forEach(function (s, k) {
+        s.classList.toggle('on', k === i);
+        art[k].classList.toggle('on', k === i);
+        var v = s.querySelector('video');
+        if (k === i && seen && !still) { var p = v.play(); if (p) p.catch(function () {}); } else v.pause();
+      });
+      call.firstChild.textContent = stops[i].querySelector('.ln-name').textContent;
+      call.lastChild.textContent = stops[i].querySelector('small').textContent;
+      place();
+    }
+    function stop() { clearInterval(timer); timer = null; }
+    function run() { stop(); if (!still && seen) timer = setInterval(function () { go((now + 1) % stops.length); }, 3200); }
+    stops.forEach(function (s, i) {
+      ['mouseenter', 'focus', 'click'].forEach(function (ev) {
+        s.addEventListener(ev, function () { stop(); if (now !== i) go(i); });
+      });
+    });
+    line.addEventListener('mouseleave', run);
+    line.classList.add('live');
+    go(0);
+    window.addEventListener('resize', place);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) {
+      seen = e[0].isIntersecting;
+      go(now);
+      if (seen) run(); else stop();
+    }, { threshold: .25 }).observe(line);
+  });
 
   // Spin-the-box viewer: drag or use arrow keys
   document.querySelectorAll('.box3d').forEach(function (box) {
