@@ -128,6 +128,7 @@
       var b = stops[now].querySelector('.ln-belt').getBoundingClientRect(), l = line.getBoundingClientRect();
       var x = b.left - l.left - line.clientLeft + b.width / 2;
       item.style.transform = 'translate(' + x + 'px,' + (b.top - l.top - line.clientTop + 36) + 'px)';
+      call.classList.toggle('no-tip', b.bottom < stops[stops.length - 1].querySelector('.ln-belt').getBoundingClientRect().top); // top row on phones
       call.style.setProperty('--at', (x - call.offsetLeft - call.clientLeft) + 'px');
     }
     function go(i) {
