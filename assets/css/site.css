@@ -517,3 +517,9 @@ h1,h2,h3,.h1,.h2,.h3{text-wrap:balance}
 .insiders-join{padding-top:0}
 @media (min-width:721px){.values.insiders-perks{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:720px){.values.insiders-perks{grid-template-columns:1fr}}
+/* Footer social icons */
+.foot-grid .foot-social{flex-direction:row;flex-wrap:wrap;gap:12px;margin-top:4px}
+.foot-social a{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:var(--sunshine);color:var(--ink);transition:transform .15s}
+.foot-social a:hover{transform:translateY(-3px)}
+.foot-social a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.foot-social a{transition:none}.foot-social a:hover{transform:none}}
