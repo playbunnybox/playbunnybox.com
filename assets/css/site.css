@@ -74,7 +74,8 @@ ul,ol{margin:0;padding:0}
 @media (max-width:900px){
   .nav-toggle{display:inline-flex;align-items:center;gap:8px}
   .nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--paper);border-bottom:3px solid var(--ink);flex-direction:column;align-items:stretch;gap:0;padding:8px var(--gutter) 20px}
-  .nav.open{display:flex}
+  .nav.open{display:flex;max-height:calc(100vh - 79px);max-height:calc(100dvh - 79px);overflow-y:auto;overscroll-behavior:contain}
+  .nav.open>*{flex:none}
   .nav a{padding:14px 0;border-bottom:2px solid var(--line);font-size:19px}
   .nav .btn{margin-top:14px;border-bottom:3px solid var(--ink)}
 }
