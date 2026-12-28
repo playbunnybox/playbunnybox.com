@@ -103,7 +103,7 @@
       .then(function (r) { return r.json(); })
       .then(function (r) {
         var p = form.parentNode.querySelector('.form-done p');
-        if (r.success && p) p.insertAdjacentText('beforeend', ' And welcome to the Insiders!');
+        if (r.success && p) p.insertAdjacentText('beforeend', ' And welcome to The Rabbit Hole!');
       }).catch(function () {});
   }
   function done(form) {
