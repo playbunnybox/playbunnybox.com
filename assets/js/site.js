@@ -97,7 +97,8 @@
   function joinInsiders(form) {
     var box = form.querySelector('[name="Join Insiders"]');
     if (!box || !box.checked) return;
-    var first = form.querySelector('[name="Name"]').value.trim().split(/\s+/)[0];
+    var who = form.querySelector('[name="Name"]'); // the waiting list form asks for email only
+    var first = who ? who.value.trim().split(/\s+/)[0] : '';
     fetch(INSIDERS, { method: 'POST', keepalive: true, body: new URLSearchParams({ Name: first, Email: form.querySelector('[name="Email"]').value }) })
       .then(function (r) { return r.json(); })
       .then(function (r) {
