@@ -253,9 +253,11 @@ ul,ol{margin:0;padding:0}
 @media (prefers-reduced-motion:reduce){.spin-arrow{transition:none}}
 
 /* ---------- Doors / partner ---------- */
-.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:28px}
+.doors{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+@media (max-width:1100px){.doors{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.doors{grid-template-columns:1fr}}
 .door{display:flex;flex-direction:column;gap:14px;padding:30px 26px 26px;background:var(--cloud);border:3px solid var(--ink);border-radius:var(--r-lg);box-shadow:0 7px 0 var(--ink)}
-.door:nth-child(2){background:var(--cream)}
+.door:nth-child(even){background:var(--cream)}
 .door h3{font-size:30px}
 .door p{font-size:18px;font-weight:600;line-height:1.5}
 .door .btn{align-self:flex-start;margin-top:auto}

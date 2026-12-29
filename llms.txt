@@ -1,6 +1,6 @@
 # Bunny Box Games
 
-> Bunny Box Games is an independent board game design studio that makes light, clever party games, card games, family games and games for couples. Games are prototyped fast, playtested at real tables, and licensed to publishers, sold to stores and gyms, or made as custom games for creators, brands and families. Tagline: "Games that pop."
+> Bunny Box Games is an independent board game design studio that makes light, clever party games, card games, family games and games for couples. Games are prototyped fast, playtested at real tables, and licensed to publishers, sold to stores and gyms, or made as custom games for creators, gift shops, brands and families. Tagline: "Games that pop."
 
 ## Main pages
 - [Home](https://playbunnybox.com/): what Bunny Box Games makes and the full game lineup
@@ -15,6 +15,7 @@
 - [Publishers](https://playbunnybox.com/work-with-us/publishers/): license playtested games with prototype, rulebook, sell sheet and video ready
 - [Stock Our Games](https://playbunnybox.com/work-with-us/stock-our-games/): wholesale for game stores, climbing and ninja gyms, pro shops and other retailers
 - [Creators and YouTubers](https://playbunnybox.com/work-with-us/creators/): custom games, including profit-split deals for creators
+- [Gift Shops and Attractions](https://playbunnybox.com/work-with-us/gift-shops/): custom games built from a place’s own story, sold in its gift shop
 
 ## Games
 - [Not Potato](https://playbunnybox.com/games/not-potato/): farmer's market bluffing party game
@@ -25,6 +26,7 @@
 - [Boulder Bender](https://playbunnybox.com/games/boulder-bender/): spin-and-climb training game for climbing walls
 - [Huck It: Disc Golf Challenge](https://playbunnybox.com/games/huck-it/): disc golf board game
 - [Toss the Salad](https://playbunnybox.com/games/toss-the-salad/): charades party game where the other team writes your prompts, 6 to 12 players, ages 14+
+- [Badlands](https://playbunnybox.com/games/badlands/): western board game of feuding families, 3 to 5 players, in development
 
 ## Optional
 - [Play Six Suits free online](https://playbunnybox.com/play/six-suits/)

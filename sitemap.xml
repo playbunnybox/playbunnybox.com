@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://playbunnybox.com/about/</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority></url>
+  <url><loc>https://playbunnybox.com/about/</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
   <url><loc>https://playbunnybox.com/contact/</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority></url>
   <url><loc>https://playbunnybox.com/games/boulder-bender/</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
   <url><loc>https://playbunnybox.com/games/cheese-and-crackers/</loc><lastmod>2026-12-24</lastmod><priority>0.8</priority></url>
@@ -8,7 +8,7 @@
   <url><loc>https://playbunnybox.com/games/everclade/</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority></url>
   <url><loc>https://playbunnybox.com/games/hide-the-pickle/</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
   <url><loc>https://playbunnybox.com/games/huck-it/</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
-  <url><loc>https://playbunnybox.com/games/</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
+  <url><loc>https://playbunnybox.com/games/</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
   <url><loc>https://playbunnybox.com/games/nonverbal/</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
   <url><loc>https://playbunnybox.com/games/not-potato/</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
   <url><loc>https://playbunnybox.com/games/romantic-af/</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
@@ -22,15 +22,17 @@
   <url><loc>https://playbunnybox.com/games/six-suits/three-team-spades/</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
   <url><loc>https://playbunnybox.com/games/sponge-runner/</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority></url>
   <url><loc>https://playbunnybox.com/games/toss-the-salad/</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
-  <url><loc>https://playbunnybox.com/</loc><lastmod>2026-12-19</lastmod><priority>1.0</priority></url>
+  <url><loc>https://playbunnybox.com/</loc><lastmod>2026-12-28</lastmod><priority>1.0</priority></url>
   <url><loc>https://playbunnybox.com/shop/</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority></url>
   <url><loc>https://playbunnybox.com/work-with-us/creators/</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority></url>
-  <url><loc>https://playbunnybox.com/work-with-us/</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority></url>
+  <url><loc>https://playbunnybox.com/work-with-us/</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
   <url><loc>https://playbunnybox.com/work-with-us/publishers/</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority></url>
-  <url><loc>https://playbunnybox.com/work-with-us/stock-our-games/</loc><lastmod>2026-12-19</lastmod><priority>0.8</priority></url>
+  <url><loc>https://playbunnybox.com/work-with-us/stock-our-games/</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
   <url><loc>https://playbunnybox.com/play/sponge-runner/</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
   <url><loc>https://playbunnybox.com/play/six-suits/</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
   <url><loc>https://playbunnybox.com/play/cheese-and-crackers/</loc><lastmod>2026-12-23</lastmod><priority>0.6</priority></url>
   <url><loc>https://playbunnybox.com/play/boulder-bender-spinner/</loc><lastmod>2026-12-20</lastmod><priority>0.6</priority></url>
   <url><loc>https://playbunnybox.com/rabbit-hole/</loc><lastmod>2026-12-28</lastmod><priority>0.7</priority></url>
+  <url><loc>https://playbunnybox.com/games/badlands/</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
+  <url><loc>https://playbunnybox.com/work-with-us/gift-shops/</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
 </urlset>
