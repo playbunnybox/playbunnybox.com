@@ -39,7 +39,7 @@ label{display:block;font-weight:700;margin:12px 0 4px}textarea,input{width:100%;
 <script>
 {
 const API = 'https://script.google.com/macros/s/AKfycbyOsR2_5-5YIdL90LLClVNrR9yB_-s4iB8loAmYwkX7zdFXeEJAjBdijKWszlDZEGtR/exec', $ = s => document.querySelector(s), enc = new TextEncoder();
-const PASS = {"salt": "XhjVsPegLP53z59EuBpV4g==", "iv": "y+QRS+ix8WL0Hco/", "n": 1000000, "box": "llYu8+oi8nCbY4IV+fUiiYxLEdsQ9vHWn2JmuQ6LsTHRtKOZsz6aiIyZXvimSHbT"}, say = t => { $('#intro').textContent = t; };
+const PASS = {"salt": "aeAGeJjjqD8gG7VYBf2hrg==", "iv": "pBxpAR8HYPT5uEM7", "n": 1000000, "box": "bSTJvZdPfribIWgIcWaAF1ABre1H0HqNlYuk7tTjZhf8BZePeAWBVE1QOsQsIvxp"}, say = t => { $('#intro').textContent = t; };
 let D, aes, token, pics = {}, notes = [], deck = 'All', shown = [], cur = -1, pin = null, busy = false, drafts = {}, loaded = false;
 const GAME = {id: 'GAME', name: 'The whole game'};
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem('review-' + k) || ''; localStorage.setItem('review-' + k, v); } catch (e) { return ''; } };
