@@ -55,7 +55,7 @@
 
 <script>
 (function(){
-const LOCK={"salt": "CCrR56faDCCP/sRegVO9Aw==", "iv": "FzyhEOoQ30wU++eW", "n": 1000000, "box": "TKmnrBljvUZg4SIjiwt0ARqQFs3/cRvxsuXPJrl4mOlQQdZtCaIaVtSvi5nPcTUO"},JS='../../assets/js/site.js?v=20261228b',enc=new TextEncoder(),dec=new TextDecoder(),$=s=>document.querySelector(s),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),KEY='open-'+location.pathname;
+const LOCK={"salt": "bp6PYJMD2tevhQc87piAUQ==", "iv": "bMhq1qRKFA0HYfma", "n": 1000000, "box": "2AfqecDG6a1Lk/BmOeX/TvUURmbjLmBDDAuKBTHEh4bjIqlMUoS2hBxA4M1R33fD"},JS='../../assets/js/site.js?v=20261228b',enc=new TextEncoder(),dec=new TextDecoder(),$=s=>document.querySelector(s),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),KEY='open-'+location.pathname;
 const store=v=>{try{if(v===undefined)return localStorage.getItem(KEY)||'';v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){return ''}};
 const site=()=>{const s=document.createElement('script');s.src=JS;document.body.append(s)};let aes,sited=0;
 async function word(w){const k=await crypto.subtle.importKey('raw',enc.encode(w.toLowerCase().replace(/[^a-z0-9]/g,'')),'PBKDF2',false,['deriveKey']),d=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(LOCK.salt),iterations:LOCK.n},k,{name:'AES-GCM',length:256},false,['decrypt']);return dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(LOCK.iv)},d,un(LOCK.box)))}
