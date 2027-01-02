@@ -78,7 +78,7 @@ function take(topic, d, live) {
   if (topic === 'g') {
     if (!Number.isInteger(d.round) || d.round < game.round || (d.round === game.round && d.at <= (game.at || 0))) return;
     const fresh = d.round > game.round; game = d; if (fresh) { picked = null; open = false; }
-    if (fresh && synced && me) toast(d.guesser === me.id ? "You're the host!" : 'New round! Draw a quirk.');
+    if (fresh && synced && me) toast(d.guesser === me.id ? "You're the host!" : lineup().some(p => p.id === me.id) ? "You're a guest! Draw a quirk." : "You're watching this round");
   } else if (topic.startsWith('p/')) {
     if (topic !== 'p/' + d.id || !Array.isArray(d.quirks)) return;
     const old = people.get(d.id); if (old && old.at >= d.at) return;
@@ -115,7 +115,12 @@ function shuffleKey(id) {
   let h = 2166136261; for (const ch of id + ':' + game.round + ':' + game.at) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return (h ^ h >>> 16) >>> 0;
 }
-const lineup = () => here().filter(p => p.id !== game.guesser).sort((a, b) => shuffleKey(a.id) - shuffleKey(b.id) || (a.id < b.id ? -1 : 1));
+// Three guests a round. Whoever starts the round picks them, and the list travels with the round
+// so every phone has the same three in the same order, even when more people join.
+const SEATS = 3;
+const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fewest = (ids, plays) => mix(ids).sort((a, b) => (plays[a] || 0) - (plays[b] || 0));
+const lineup = () => game.guests ? game.guests.map(id => people.get(id)).filter(p => p && !p.gone) : here().filter(p => p.id !== game.guesser).sort((a, b) => shuffleKey(a.id) - shuffleKey(b.id) || (a.id < b.id ? -1 : 1));
 const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 function clock() {
   const g = lineup(), start = p => began.get(p.id + game.round) || inAt(p);
@@ -154,7 +159,7 @@ const cur = p => p && p.draw && p.draw.round === game.round && game.round ? p.dr
 const here = () => [...people.values()].filter(p => !p.gone).sort((a, b) => a.joined - b.joined);
 function pool() {
   const gone = new Set(me.skip || []);
-  for (const p of people.values()) { (p.used || []).forEach(q => gone.add(q)); if (p.draw) gone.add(p.draw.qid); }
+  for (const p of people.values()) { (p.used || []).forEach(q => gone.add(q)); (p.ideas || []).forEach(i => gone.add('house' + i)); if (p.draw) gone.add(p.draw.qid); }
   const get = f => [...people.values()].filter(p => p.id !== me.id && f(p)).flatMap(p => p.quirks).filter(q => !gone.has(q.id));
   let a = get(p => p.id !== game.guesser);
   if (!a.length) a = get(() => true);
@@ -172,34 +177,34 @@ function drawOne() {
 function render() {
   const inRoom = !!code; show('home', !inRoom); show('join', inRoom && (!me || me.gone)); const on = inRoom && me && !me.gone; show('party', on);
   if (!on) return;
-  const d = cur(me), host = game.guesser === me.id, r = game.round, done = d && isDone(me), over = clock().over, all = here(), guests = all.filter(p => p.id !== game.guesser);
+  const d = cur(me), host = game.guesser === me.id, r = game.round, done = d && isDone(me), over = clock().over, all = here(), guests = lineup(), playing = guests.some(p => p.id === me.id);
   show('hostCard', r && host);
-  show('drawCard', r && !host && !d && me.quirks.length);
-  show('quirkCard', r && !host && d && !done && !over); show('overCard', over);
-  show('doneCard', r && !host && done && !over);
+  show('drawCard', r && playing && !d && me.quirks.length); show('watchCard', r && !host && !playing && !over);
+  show('quirkCard', r && playing && d && !done && !over); show('overCard', over);
+  show('doneCard', r && playing && done && !over);
   if (d) {
     $('slip').textContent = open ? d.t : 'Hidden from nosy people'; $('slip').classList.toggle('shut', !open); $('peek').textContent = open ? 'Hide it' : 'Show it';
     const inn = !!inAt(me); show('bellPart', !inn); show('inPart', inn); show('swap', !inn);
     document.querySelectorAll('#bells button').forEach((b, i) => b.setAttribute('aria-pressed', i === (me.bell || 0)));
   }
-  $('writeH').textContent = me.quirks.length ? 'Got another one?' : r && !host ? 'Write one to draw one' : 'Write a quirk for somebody';
+  $('writeH').textContent = me.quirks.length ? 'Got another one?' : r && playing ? 'Write one to draw one' : 'Write a quirk for somebody';
   show('mineD', me.quirks.length); $('mineS').textContent = 'Quirks I wrote (' + me.quirks.length + ')';
   $('mine').innerHTML = me.quirks.map(q => `<li><div>${esc(q.t)}</div><button class="small" data-del="${esc(q.id)}">Remove</button></li>`).join('');
 
   const n = all.reduce((s, p) => s + p.quirks.length, 0);
   $('guestH').textContent = r ? 'Round ' + r : 'At the party'; $('count').textContent = `${all.length} ${all.length === 1 ? 'person' : 'people'} here, ${n} ${n === 1 ? 'quirk' : 'quirks'} written so far`;
   const votes = {}; all.forEach(p => { if (p.vote?.round === r) votes[p.vote.id] = (votes[p.vote.id] || 0) + 1; });
-  const line = lineup(), shown = r ? [...all.filter(p => p.id === game.guesser), ...line] : all;
-  if (r && !host) $('turn').textContent = 'You go in ' + nth(line.indexOf(me) + 1) + ' of ' + line.length;
+  const line = lineup(), shown = r ? [...all.filter(p => p.id === game.guesser), ...line, ...all.filter(p => p.id !== game.guesser && !line.includes(p))] : all;
+  if (r && playing) $('turn').textContent = 'You go in ' + nth(line.findIndex(p => p.id === me.id) + 1) + ' of ' + line.length;
   $('guests').innerHTML = shown.map(p => {
     const c = cur(p), got = c && isDone(p), out = c && (got || over), v = votes[p.id] || 0;
-    const s = !r ? (p.quirks.length ? p.quirks.length + ' in the box' : 'Still writing') : p.id === game.guesser ? 'Host' : got ? 'Guessed' : out ? 'Got away with it' : c ? (inAt(p) ? 'In the party' : 'Getting ready') : 'Needs to draw';
-    return `<li><div><b>${r && p.id !== game.guesser ? line.indexOf(p) + 1 + '. ' : ''}${esc(p.name)}${p.id === me.id ? ' (you)' : ''}</b>${out ? esc(c.t) : ''}</div><span class="tag">${s}</span>${c && !inAt(p) && !out ? `<button class="small" data-in="${esc(p.id)}">Check in</button>` : c && !out ? `<button class="small" data-got="${esc(p.id)}">Guessed!</button>` : ''}${out && p.id !== me.id ? `<button class="small" data-vote="${esc(p.id)}">${me.vote?.round === r && me.vote.id === p.id ? 'My favorite' : 'Best guest'}${v ? ' (' + v + ')' : ''}</button>` : out && v ? `<span class="tag">${v} ${v === 1 ? 'vote' : 'votes'}</span>` : ''}</li>`;
+    const s = !r ? (p.quirks.length ? p.quirks.length + ' in the box' : 'Still writing') : p.id === game.guesser ? 'Host' : got ? 'Guessed' : out ? 'Got away with it' : c ? (inAt(p) ? 'In the party' : 'Getting ready') : line.includes(p) ? 'Needs to draw' : 'Watching';
+    return `<li><div><b>${r && line.includes(p) ? line.indexOf(p) + 1 + '. ' : ''}${esc(p.name)}${p.id === me.id ? ' (you)' : ''}</b>${out ? esc(c.t) : ''}</div><span class="tag">${s}</span>${c && !inAt(p) && !out ? `<button class="small" data-in="${esc(p.id)}">Check in</button>` : c && !out ? `<button class="small" data-got="${esc(p.id)}">Guessed!</button>` : r && !c && line.includes(p) && p.id !== me.id ? `<button class="small" data-sub="${esc(p.id)}">Swap them out</button>` : ''}${out && p.id !== me.id ? `<button class="small" data-vote="${esc(p.id)}">${me.vote?.round === r && me.vote.id === p.id ? 'My favorite' : 'Best guest'}${v ? ' (' + v + ')' : ''}</button>` : out && v ? `<span class="tag">${v} ${v === 1 ? 'vote' : 'votes'}</span>` : ''}</li>`;
   }).join('');
 
   const busy = r && guests.some(p => cur(p) && !isDone(p)) && !over;
   $('roundH').textContent = r ? 'Next round' : "Who's the host?";
-  $('roundP').textContent = busy ? 'Some guests are still a mystery. Starting a new round ends this one.' : r ? 'Pick a new host when everybody is ready.' : 'The host does the guessing. Start once everyone has put a quirk in the box.';
+  $('roundP').textContent = busy ? 'Some guests are still a mystery. Starting a new round ends this one.' : r ? 'Pick a new host when everybody is ready.' : 'The host does the guessing. The game picks three guests at random. Start once everyone has put a quirk in the box.';
   $('pick').innerHTML = all.map(p => `<button class="small" data-pick="${esc(p.id)}" aria-pressed="${picked === p.id}" ${picked === p.id ? 'style="background:var(--sun)"' : ''}>${esc(p.name)}</button>`).join('');
   $('begin').disabled = !picked || all.length < 2 || !synced; $('begin').textContent = all.length < 2 ? 'Waiting for more people' : r ? 'Start round ' + (r + 1) : 'Start the round';
 }
@@ -211,8 +216,18 @@ $('enter').onclick = () => { const c = $('code').value.toUpperCase().replace(/[^
 $('joinF').onsubmit = e => { e.preventDefault(); const name = $('name').value.trim(); if (!name) return;
   me = me ? { ...me, name, gone: false } : { id: rid(), name, joined: Date.now(), quirks: [], used: [], skip: [], bell: 0 }; save(); scrollTo(0, 0); };
 $('qF').onsubmit = e => { e.preventDefault(); const t = $('q').value.trim(); if (!t) return $('q').focus(); me.quirks.push({ id: rid(), t }); $('q').value = ''; $('q').blur(); save(); toast('In the box!', 1600); if (game.round && !cur(me)) scrollTo(0, 0); };
-$('idea').onclick = () => { $('q').value = IDEAS[rnd(IDEAS.length)]; };
-$('draw').onclick = () => { if ($('draw').classList.contains('shake')) return; $('draw').classList.add('shake'); setTimeout(() => { $('draw').classList.remove('shake'); if (!cur(me) && game.guesser !== me.id) { drawOne(); scrollTo(0, 0); } }, 1000); };
+// Every suggestion goes to one person only. Each phone tells the others which ones it has shown, and
+// phones prefer different slices of the list so two taps at the same moment don't match either.
+function newIdea() {
+  const all = [...people.values()], seen = new Set(all.flatMap(p => [...(p.ideas || []), ...(p.used || []), p.draw?.qid].map(x => typeof x === 'string' ? +x.replace('house', '') : x)));
+  const texts = new Set(all.flatMap(p => p.quirks.map(q => q.t))), n = here().length, spot = here().findIndex(p => p.id === me.id);
+  const free = IDEAS.map((t, i) => i).filter(i => !seen.has(i) && !texts.has(IDEAS[i])), mine = free.filter(i => i % n === spot);
+  const best = mine.filter(i => i < HAND), from = best.length && rnd(2) ? best : mine.length ? mine : free;
+  if (!from.length) return toast('That was every idea we had. Your turn!');
+  const i = from[rnd(from.length)]; $('q').value = IDEAS[i]; me.ideas = [...(me.ideas || []), i]; save();
+}
+$('idea').onclick = newIdea;
+$('draw').onclick = () => { if ($('draw').classList.contains('shake')) return; $('draw').classList.add('shake'); setTimeout(() => { $('draw').classList.remove('shake'); if (!cur(me) && lineup().some(p => p.id === me.id)) { drawOne(); scrollTo(0, 0); } }, 1000); };
 $('peek').onclick = () => { open = !open; render(); };
 $('swap').onclick = () => { me.skip = [...(me.skip || []), me.draw.qid]; drawOne(); };
 $('bells').innerHTML = BELLS.names.map((n, i) => `<button data-bell="${i}">${n}</button>`).join('');
@@ -221,17 +236,29 @@ $('ring').onclick = () => letIn(me);
 $('again').onclick = () => BELLS.play(me.bell);
 $('got').onclick = () => { mark(me.id, { done: true }); me.done = game.round; save(); scrollTo(0, 0); };
 $('undo').onclick = () => { mark(me.id, { done: false }); me.done = 0; save(); };
-$('begin').onclick = () => { game = { round: game.round + 1, guesser: picked, by: me.id, at: Date.now() }; picked = null; open = false; send('g', game); render(); scrollTo(0, 0); };
+$('begin').onclick = () => {
+  const plays = { ...(game.plays || {}) }, guests = mix(fewest(here().map(p => p.id).filter(id => id !== picked), plays).slice(0, SEATS));
+  guests.forEach(id => plays[id] = (plays[id] || 0) + 1);
+  game = { round: game.round + 1, guesser: picked, guests, plays, by: me.id, at: Date.now() }; picked = null; open = false; send('g', game); render(); scrollTo(0, 0); };
 $('leave').onclick = () => { if ($('leave').dataset.sure) { delete $('leave').dataset.sure; $('leave').textContent = 'Leave this party'; me.gone = true; save(); scrollTo(0, 0); } else { $('leave').dataset.sure = 1; $('leave').textContent = 'Tap again to leave'; } };
 $('share').onclick = async () => { const url = link(); if (navigator.share) { try { await navigator.share({ title: "You're invited. Bring a quirk.", url }); } catch (e) {} } else { try { await navigator.clipboard.writeText(url); toast('Link copied!', 1800); } catch (e) { toast(url, 9000); } } };
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const x = b.dataset;
   if (x.del) { me.quirks = me.quirks.filter(q => q.id !== x.del); save(); }
   if (x.vote) { me.vote = { round: game.round, id: x.vote }; save(); }
   if (x.in) letIn(people.get(x.in));
+  if (x.sub) subOut(x.sub);
   if (x.got) { mark(x.got, { done: true }); render(); }
   if (x.pick) { picked = x.pick; render(); }
   if (x.bell) { me.bell = +x.bell; BELLS.play(me.bell); save(); } });
 
+// somebody wandered off before drawing: give their spot to whoever has played least
+function subOut(id) {
+  if (!game.guests?.includes(id) || cur(people.get(id))) return;
+  const plays = { ...game.plays }, next = fewest(here().map(p => p.id).filter(x => x !== game.guesser && !game.guests.includes(x)), plays)[0];
+  plays[id]--; if (next) plays[next] = (plays[next] || 0) + 1;
+  game = { ...game, plays, guests: game.guests.map(x => x === id ? next : x).filter(Boolean), by: me.id, at: Math.max(Date.now(), game.at + 1) };
+  send('g', game); render();
+}
 const valid = c => /^[A-Z]{6}$/.test(c) && !!RELAYS[c[0]];
 const link = () => location.origin + location.pathname + '#' + code;
 addEventListener('hashchange', () => location.reload());
