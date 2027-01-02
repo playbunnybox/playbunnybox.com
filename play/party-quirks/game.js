@@ -12,6 +12,8 @@ const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const rid = () => Array.from({ length: 10 }, () => ABC[rnd(20)]).join('');
 
 let code, room, key, client, me, game = { round: 0 }, people = new Map(), picked = null, open = false, sendQ = Promise.resolve(), toastT, synced = false;
+const TURN = 20000;                       // each guest gets 20 seconds
+let checks = new Map(), began = new Map(), phase = '';
 
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const myKey = () => 'party-quirks:' + code + ':' + slot;
@@ -52,15 +54,17 @@ async function newParty() {
 async function enterParty(c) {
   code = c; await keys();
   me = store.get(myKey());
+  if (me) people.set(me.id, me);
   client = dial(RELAYS[code[0]]);
   let inbox = Promise.resolve();
-  client.on('message', (t, buf) => { inbox = inbox.then(async () => { try { take(t.slice(room.length + 1), await unseal(buf)); } catch (e) {} }); });
+  client.on('message', (t, buf, pkt) => { inbox = inbox.then(async () => { try { take(t.slice(room.length + 1), await unseal(buf), !pkt.retain); } catch (e) {} }); });
   client.on('connect', () => {
     show('net', false);
     client.subscribe(room + '/#', { qos: 1 }, () => setTimeout(() => {
       // put our own note back in case the relay lost it while we were away
       if (me) send('p/' + me.id, me);
       if (game.round && game.by === me?.id) send('g', game);
+      for (const c of checks.values()) if (c.by === me?.id && c.round === game.round) send('c/' + c.id, c);
       synced = true; render();
     }, 1200));
   });
@@ -70,7 +74,7 @@ async function enterParty(c) {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && client && !client.connected) client.reconnect(); });
 
-function take(topic, d) {
+function take(topic, d, live) {
   if (topic === 'g') {
     if (!Number.isInteger(d.round) || d.round < game.round || (d.round === game.round && d.at <= (game.at || 0))) return;
     const fresh = d.round > game.round; game = d; if (fresh) { picked = null; open = false; }
@@ -80,17 +84,58 @@ function take(topic, d) {
     const old = people.get(d.id); if (old && old.at >= d.at) return;
     if (me && d.id === me.id) { if (d.at <= me.at) return; me = d; store.set(myKey(), me); }
     people.set(d.id, d);
-    if (synced && old && d.id !== me?.id && d.rang && d.rang !== old.rang && d.draw?.round === game.round) {
-      toast(d.name + ' is at the door!', 5000);
-      if (game.guesser === me?.id) BELLS.play(d.bell);
-    }
+    noteEntry(d, old ? old.rang : d.rang, live);
     settle();
+  } else if (topic.startsWith('c/')) {
+    if (topic !== 'c/' + d.id || !Number.isInteger(d.round)) return;
+    const old = checks.get(d.id); if (old && old.at >= d.at) return;
+    const p = people.get(d.id), before = p ? inAt(p) : 0;
+    checks.set(d.id, d); if (p) noteEntry(p, before, live);
   }
   render();
 }
+/* who has come in and who has been guessed. Anybody can check anybody in, so those taps live in
+   their own small note (c/<guest>) and never touch the guest's own one. */
+const chk = p => { const c = checks.get(p.id); return c && c.round === game.round ? c : null; };
+const inAt = p => cur(p) ? chk(p)?.rang || p.rang || 0 : 0;
+const isDone = p => { if (!cur(p)) return false; const c = chk(p); return c && typeof c.done === 'boolean' ? c.done : p.done === game.round; };
+function mark(id, change) {
+  const c = { ...(checks.get(id)?.round === game.round ? checks.get(id) : {}), id, round: game.round, ...change, by: me.id, at: Math.max(Date.now(), (checks.get(id)?.at || 0) + 1) };
+  checks.set(id, c); send('c/' + id, c);
+}
+// start each guest's 20 seconds on this phone's own clock, so phones with a wrong time still agree
+function noteEntry(p, before, live) {
+  const t = inAt(p); if (!t) return;
+  const first = !began.has(p.id + game.round);
+  if (first) began.set(p.id + game.round, live && !before ? Date.now() : Math.min(t, Date.now()));
+  if (live && first && !before && me) { toast(p.id === me.id ? "You're in! Go, go, go!" : p.name + ' is at the door!', 4000); if (game.guesser === me.id || p.id === me.id) BELLS.play(p.bell); if (p.id === me.id) { open = false; scrollTo(0, 0); } }
+}
+function clock() {
+  const g = here().filter(p => p.id !== game.guesser), start = p => began.get(p.id + game.round) || inAt(p);
+  const inside = g.filter(inAt).sort((a, b) => start(b) - start(a)), wait = g.filter(p => cur(p) && !inAt(p)), slow = g.filter(p => !cur(p));
+  const now = inside[0], left = now && !isDone(now) ? Math.max(0, start(now) + TURN - Date.now()) : 0;
+  return { now, left, wait, slow, next: wait[0], over: !!game.round && !!now && !left && !wait.length && !slow.length };
+}
+function tick() {
+  const on = me && !me.gone && game.round; show('clock', on); if (!on) return;
+  const c = clock(), names = a => a.map(p => p.id === me.id ? 'you' : p.name).join(', ');
+  const ph = game.round + (c.over ? ':over' : c.left ? ':' + c.now.id : ':next:' + (c.next?.id || ''));
+  $('secs').textContent = c.left ? Math.ceil(c.left / 1000) : ''; show('secs', c.left);
+  $('bar').style.width = c.left / TURN * 100 + '%';
+  $('clockT').textContent = c.over ? "Party's over!" : c.left ? (c.now.id === me.id ? "You're on!" : c.now.name + ' is on') : c.next ? (c.next.id === me.id ? "You're up! Ring the bell" : 'Send in ' + c.next.name) : 'Waiting on ' + names(c.slow);
+  $('clockS').textContent = c.over ? 'Everybody has been revealed.' : c.left ? (c.next ? 'Next up: ' + names([c.next]) : c.slow.length ? 'Still to draw: ' + names(c.slow) : 'Last guest!') : c.next ? 'Anyone can check them in below.' : 'They need to draw a quirk.';
+  if (ph === phase) return;
+  const was = phase; phase = ph; render();
+  if (!was || !synced || was.split(':')[0] !== String(game.round)) return;
+  if (c.over) { BELLS.over(); toast("Party's over!", 4000); }
+  else if (!c.left && was.indexOf(':next') < 0) { if (game.guesser === me.id || was === game.round + ':' + me.id) BELLS.time(); }
+  if (!c.left && c.next?.id === me.id) { BELLS.time(); toast("You're up! Ring the bell", 5000); try { navigator.vibrate?.([200, 100, 200]); } catch (e) {} }
+}
+setInterval(tick, 200);
+
 /* two people grabbed the same slip at once: the earlier grab keeps it */
 function settle() {
-  const m = cur(me); if (!m || me.rang || me.done === game.round) return;
+  const m = cur(me); if (!m || inAt(me) || isDone(me)) return;
   for (const p of people.values()) {
     const o = p.id !== me.id && cur(p);
     if (o && o.qid === m.qid && (o.ts < m.ts || (o.ts === m.ts && p.id < me.id))) { drawOne(); toast('Somebody grabbed that one first. Here\'s a new one!'); return; }
@@ -120,14 +165,14 @@ function drawOne() {
 function render() {
   const inRoom = !!code; show('home', !inRoom); show('join', inRoom && (!me || me.gone)); const on = inRoom && me && !me.gone; show('party', on);
   if (!on) return;
-  const d = cur(me), host = game.guesser === me.id, r = game.round, done = d && me.done === r, all = here(), guests = all.filter(p => p.id !== game.guesser);
+  const d = cur(me), host = game.guesser === me.id, r = game.round, done = d && isDone(me), over = clock().over, all = here(), guests = all.filter(p => p.id !== game.guesser);
   show('hostCard', r && host);
   show('drawCard', r && !host && !d && me.quirks.length);
-  show('quirkCard', r && !host && d && !done);
-  show('doneCard', r && !host && done);
+  show('quirkCard', r && !host && d && !done && !over); show('overCard', over);
+  show('doneCard', r && !host && done && !over);
   if (d) {
     $('slip').textContent = open ? d.t : 'Hidden from nosy people'; $('slip').classList.toggle('shut', !open); $('peek').textContent = open ? 'Hide it' : 'Show it';
-    show('bellPart', !me.rang); show('inPart', !!me.rang); show('swap', !me.rang);
+    const inn = !!inAt(me); show('bellPart', !inn); show('inPart', inn); show('swap', !inn);
     document.querySelectorAll('#bells button').forEach((b, i) => b.setAttribute('aria-pressed', i === (me.bell || 0)));
   }
   $('writeH').textContent = me.quirks.length ? 'Got another one?' : r && !host ? 'Write one to draw one' : 'Write a quirk for somebody';
@@ -138,12 +183,12 @@ function render() {
   $('guestH').textContent = r ? 'Round ' + r : 'At the party'; $('count').textContent = `${all.length} ${all.length === 1 ? 'person' : 'people'} here, ${n} ${n === 1 ? 'quirk' : 'quirks'} written so far`;
   const votes = {}; all.forEach(p => { if (p.vote?.round === r) votes[p.vote.id] = (votes[p.vote.id] || 0) + 1; });
   $('guests').innerHTML = all.map(p => {
-    const c = cur(p), out = c && p.done === r, v = votes[p.id] || 0;
-    const s = !r ? (p.quirks.length ? p.quirks.length + ' in the box' : 'Still writing') : p.id === game.guesser ? 'Host' : out ? 'Guessed' : c ? (p.rang ? 'In the party' : 'Getting ready') : 'Needs to draw';
-    return `<li><div><b>${esc(p.name)}${p.id === me.id ? ' (you)' : ''}</b>${out ? esc(c.t) : ''}</div><span class="tag">${s}</span>${out && p.id !== me.id ? `<button class="small" data-vote="${esc(p.id)}">${me.vote?.round === r && me.vote.id === p.id ? 'My favorite' : 'Best guest'}${v ? ' (' + v + ')' : ''}</button>` : out && v ? `<span class="tag">${v} ${v === 1 ? 'vote' : 'votes'}</span>` : ''}</li>`;
+    const c = cur(p), got = c && isDone(p), out = c && (got || over), v = votes[p.id] || 0;
+    const s = !r ? (p.quirks.length ? p.quirks.length + ' in the box' : 'Still writing') : p.id === game.guesser ? 'Host' : got ? 'Guessed' : out ? 'Got away with it' : c ? (inAt(p) ? 'In the party' : 'Getting ready') : 'Needs to draw';
+    return `<li><div><b>${esc(p.name)}${p.id === me.id ? ' (you)' : ''}</b>${out ? esc(c.t) : ''}</div><span class="tag">${s}</span>${c && !inAt(p) && !out ? `<button class="small" data-in="${esc(p.id)}">Check in</button>` : c && !out ? `<button class="small" data-got="${esc(p.id)}">Guessed!</button>` : ''}${out && p.id !== me.id ? `<button class="small" data-vote="${esc(p.id)}">${me.vote?.round === r && me.vote.id === p.id ? 'My favorite' : 'Best guest'}${v ? ' (' + v + ')' : ''}</button>` : out && v ? `<span class="tag">${v} ${v === 1 ? 'vote' : 'votes'}</span>` : ''}</li>`;
   }).join('');
 
-  const busy = r && guests.some(p => cur(p) && p.done !== r);
+  const busy = r && guests.some(p => cur(p) && !isDone(p)) && !over;
   $('roundH').textContent = r ? 'Next round' : "Who's the host?";
   $('roundP').textContent = busy ? 'Some guests are still a mystery. Starting a new round ends this one.' : r ? 'Pick a new host when everybody is ready.' : 'The host does the guessing. Start once everyone has put a quirk in the box.';
   $('pick').innerHTML = all.map(p => `<button class="small" data-pick="${esc(p.id)}" aria-pressed="${picked === p.id}" ${picked === p.id ? 'style="background:var(--sun)"' : ''}>${esc(p.name)}</button>`).join('');
@@ -162,15 +207,19 @@ $('draw').onclick = () => { if ($('draw').classList.contains('shake')) return; $
 $('peek').onclick = () => { open = !open; render(); };
 $('swap').onclick = () => { me.skip = [...(me.skip || []), me.draw.qid]; drawOne(); };
 $('bells').innerHTML = BELLS.names.map((n, i) => `<button data-bell="${i}">${n}</button>`).join('');
-$('ring').onclick = $('again').onclick = () => { BELLS.play(me.bell); me.rang = Date.now(); open = false; save(); };
-$('got').onclick = () => { me.done = game.round; save(); scrollTo(0, 0); };
-$('undo').onclick = () => { me.done = 0; save(); };
+const letIn = p => { if (!p || !cur(p) || inAt(p)) return; const t = Date.now(); began.set(p.id + game.round, t); mark(p.id, { rang: t }); BELLS.play(p.bell); if (p.id === me.id) { me.rang = t; open = false; save(); } else { toast(p.name + ' is in!', 2500); render(); } };
+$('ring').onclick = () => letIn(me);
+$('again').onclick = () => BELLS.play(me.bell);
+$('got').onclick = () => { mark(me.id, { done: true }); me.done = game.round; save(); scrollTo(0, 0); };
+$('undo').onclick = () => { mark(me.id, { done: false }); me.done = 0; save(); };
 $('begin').onclick = () => { game = { round: game.round + 1, guesser: picked, by: me.id, at: Date.now() }; picked = null; open = false; send('g', game); render(); scrollTo(0, 0); };
 $('leave').onclick = () => { if ($('leave').dataset.sure) { delete $('leave').dataset.sure; $('leave').textContent = 'Leave this party'; me.gone = true; save(); scrollTo(0, 0); } else { $('leave').dataset.sure = 1; $('leave').textContent = 'Tap again to leave'; } };
 $('share').onclick = async () => { const url = link(); if (navigator.share) { try { await navigator.share({ title: "You're invited. Bring a quirk.", url }); } catch (e) {} } else { try { await navigator.clipboard.writeText(url); toast('Link copied!', 1800); } catch (e) { toast(url, 9000); } } };
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const x = b.dataset;
   if (x.del) { me.quirks = me.quirks.filter(q => q.id !== x.del); save(); }
   if (x.vote) { me.vote = { round: game.round, id: x.vote }; save(); }
+  if (x.in) letIn(people.get(x.in));
+  if (x.got) { mark(x.got, { done: true }); render(); }
   if (x.pick) { picked = x.pick; render(); }
   if (x.bell) { me.bell = +x.bell; BELLS.play(me.bell); save(); } });
 

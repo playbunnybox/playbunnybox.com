@@ -22,5 +22,6 @@ const BELLS = (() => {
     ['Clown horn', () => [0, .38].forEach(t => { note(t, 330, .28, .3, 'sawtooth', 220); note(t, 495, .28, .2, 'square', 330); })],
     ['Way too eager', () => { for (let i = 0; i < 9; i++) bell(i * .15, i % 2 ? 523 : 659, .5, .32); }],
   ];
-  return { names: list.map(b => b[0]), play(i) { try { (list[i] || list[0])[1](); } catch (e) {} }, unlock() { try { ctx(); } catch (e) {} } };
+  return { names: list.map(b => b[0]), play(i) { try { (list[i] || list[0])[1](); } catch (e) {} }, time() { try { note(0, 880, .16, .35, 'square'); note(.22, 880, .16, .35, 'square'); note(.44, 587, .5, .35, 'square'); } catch (e) {} },
+    over() { try { bell(0, 131, 3.5, .6); bell(.05, 196, 3, .3); [523, 659, 784, 1047].forEach((f, i) => note(.5 + i * .13, f, .5, .25, 'triangle')); } catch (e) {} }, unlock() { try { ctx(); } catch (e) {} } };
 })();

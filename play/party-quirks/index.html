@@ -49,6 +49,11 @@ li:first-child{border:0}li>div{flex:1 1 150px;overflow-wrap:anywhere}li b{displa
 .bells button{font-size:16px;padding:8px}
 .bells button[aria-pressed=true]{background:var(--sun)}
 #toast{position:fixed;left:16px;right:16px;top:max(14px,env(safe-area-inset-top));z-index:5;max-width:520px;margin:0 auto;background:var(--sun);border:3px solid var(--ink);border-radius:18px;padding:16px;text-align:center;font-size:21px;box-shadow:0 6px 0 var(--ink)}
+#clock{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--ink);color:#fff;padding:12px 18px max(12px,env(safe-area-inset-bottom))}
+#clock>div{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:14px;justify-content:space-between}
+#clock h3{font-size:22px;overflow-wrap:anywhere}#clock p{font-size:15px;opacity:.85}#secs{font-size:48px;color:var(--sun);font-variant-numeric:tabular-nums}
+#clock .track{height:8px;border-radius:9px;background:#3b4b66;margin:10px auto 0;display:block;overflow:hidden}#bar{height:100%;width:0;background:var(--sun)}
+main{padding-bottom:120px}
 #net{text-align:center;font-weight:700;background:var(--ink);color:#fff;border-radius:12px;padding:8px}
 #qr svg{width:min(210px,100%);height:auto;display:block;margin:auto}
 summary{font:900 18px "Nunito",sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center}
@@ -92,9 +97,11 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 <div class="row"><button class="small" id="peek"></button><button class="small" id="swap">Swap it for another</button></div>
 <div id="bellPart" style="display:grid;gap:14px"><h3>Pick your doorbell</h3><div class="bells" id="bells"></div>
 <button class="go" id="ring">Ring it and make your entrance</button></div>
-<div id="inPart" style="display:grid;gap:14px"><p>You're in! Stay in character until the host guesses it.</p>
+<div id="inPart" style="display:grid;gap:14px"><p>You're in! You have 20 seconds to make it obvious. Stay in character until the host guesses it.</p>
 <div class="row"><button class="go" id="got">The host got me!</button><button class="small" id="again">Ring again</button></div></div>
 </section>
+
+<section id="overCard" class="card" hidden><h2>Party's over!</h2><p>Every quirk is revealed below. Vote for your favorite guest, then pick a new host.</p></section>
 
 <section id="doneCard" class="card" hidden><h2>Busted!</h2><p>Everyone can see your quirk below. Make your excuses and leave the party.</p><button class="small" id="undo">Oops, they haven't got it yet</button></section>
 
@@ -111,14 +118,15 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 
 <section class="card"><h2>Invite people</h2><p class="big" style="font-size:34px;text-align:center;letter-spacing:.08em" id="codeOut"></p><div id="qr"></div><button id="share">Share the link</button></section>
 
-<section class="card"><details><summary>How to play</summary><ol><li>Everyone writes quirks and puts them in the box. Write as many as you like.</li><li>Pick one person to be the host and start the round.</li><li>Every guest draws a quirk, picks a doorbell and rings it when they're ready to walk in.</li><li>Guests come in one at a time and stay in character. The host keeps guessing out loud.</li><li>When the host gets yours, tap “The host got me!” and leave the party.</li><li>Vote for the best guest, then pick a new host.</li></ol></details>
+<section class="card"><details><summary>How to play</summary><ol><li>Everyone writes quirks and puts them in the box. Write as many as you like.</li><li>Pick one person to be the host and start the round.</li><li>Every guest draws a quirk, picks a doorbell and rings it when they're ready to walk in.</li><li>Each guest gets 20 seconds, then the next one comes in. Anyone can tap “Check in” to send somebody through the door.</li><li>Stay in character until the host guesses you. When the last guest's time runs out, the party's over.</li><li>When the host gets yours, tap “The host got me!” and leave the party. Anyone can tap “Guessed!” for you too.</li><li>Vote for the best guest, then pick a new host.</li></ol></details>
 <button class="small" id="leave">Leave this party</button><p class="soft">Names and quirks are scrambled before they leave your phone, and only work with your party code. They clear out after about three days.</p></section>
 </div>
 </main>
+<div id="clock" hidden><div><section><h3 id="clockT"></h3><p id="clockS"></p></section><b id="secs" class="big"></b></div><div class="track"><div id="bar"></div></div></div>
 <script src="mqtt.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="bells.js"></script>
-<script src="ideas.js"></script>
-<script src="game.js"></script>
+<script src="bells.js?v=2"></script>
+<script src="ideas.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
