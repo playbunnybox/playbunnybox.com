@@ -84,7 +84,7 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 </section>
 
 <div id="party" style="display:grid;gap:16px" hidden>
-<section id="hostCard" class="card" hidden><h2>You're the host!</h2><p>Your guests are drawing their quirks. When the bell rings, let them in and work out what's wrong with them.</p><p class="soft">Say your guesses out loud. Leave your sound on so you hear the door.</p></section>
+<section id="hostCard" class="card" hidden><h2>You're the host!</h2><p>Your guests are drawing their quirks. When the bell rings, let them in and work out what's wrong with them. You have 2 minutes from the first guest.</p><p class="soft">Say your guesses out loud. Leave your sound on so you hear the door.</p></section>
 
 <section id="watchCard" class="card" hidden><h2>You're watching this round</h2><p>Three guests are up. Enjoy the show, check people in, and write more quirks. Whoever has played least gets picked first next time.</p></section>
 
@@ -104,6 +104,8 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 <div class="row"><button class="go" id="got">The host got me!</button><button class="small" id="again">Ring again</button></div></div>
 </section>
 
+<section id="finalCard" class="card" hidden><h2>Final guesses!</h2><p id="finalP"></p><button class="go" id="reveal">Reveal everybody</button></section>
+
 <section id="overCard" class="card" hidden><h2>Party's over!</h2><p>Every quirk is revealed below. Vote for your favorite guest, then pick a new host.</p></section>
 
 <section id="doneCard" class="card" hidden><h2>Busted!</h2><p>Everyone can see your quirk below. Make your excuses and leave the party.</p><button class="small" id="undo">Oops, they haven't got it yet</button></section>
@@ -121,15 +123,15 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 
 <section class="card"><h2>Invite people</h2><p class="big" style="font-size:34px;text-align:center;letter-spacing:.08em" id="codeOut"></p><div id="qr"></div><button id="share">Share the link</button></section>
 
-<section class="card"><details><summary>How to play</summary><ol><li>Everyone writes quirks and puts them in the box. Write as many as you like.</li><li>Pick one person to be the host and start the round. The game picks three guests at random, and everybody else watches.</li><li>Each guest draws a quirk, picks a doorbell and rings it when they're ready to walk in.</li><li>The game shuffles the guests and tells each phone when to go in. Each guest gets 20 seconds, then the next one is called. Anyone can tap “Check in” to send somebody through the door.</li><li>Stay in character until the host guesses you. When the last guest's time runs out, the party's over.</li><li>When the host gets yours, tap “The host got me!” and leave the party. Anyone can tap “Guessed!” for you too.</li><li>Vote for the best guest, then pick a new host.</li></ol></details>
+<section class="card"><details><summary>How to play</summary><ol><li>Everyone writes quirks and puts them in the box. Write as many as you like.</li><li>Pick one person to be the host and start the round. The game picks three guests at random, and everybody else watches.</li><li>Each guest draws a quirk, picks a doorbell and rings it when they're ready to walk in.</li><li>The game shuffles the guests and tells each phone when to go in. Each guest gets 20 seconds, then the next one is called. Anyone can tap “Check in” to send somebody through the door.</li><li>The host has 2 minutes from the first guest. Stay in character until you're guessed.</li><li>When time runs out, the host makes one final guess for everyone left. Then tap “Reveal everybody”.</li><li>When the host gets yours, tap “The host got me!” and leave the party. Anyone can tap “Guessed!” for you too.</li><li>Vote for the best guest, then pick a new host.</li></ol></details>
 <button class="small" id="leave">Leave this party</button><p class="soft">Names and quirks are scrambled before they leave your phone, and only work with your party code. They clear out after about three days.</p></section>
 </div>
 </main>
 <div id="clock" hidden><div><section><h3 id="clockT"></h3><p id="clockS"></p></section><b id="secs" class="big"></b></div><div class="track"><div id="bar"></div></div></div>
 <script src="mqtt.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="bells.js?v=4"></script>
-<script src="ideas.js?v=4"></script>
-<script src="game.js?v=4"></script>
+<script src="bells.js?v=5"></script>
+<script src="ideas.js?v=5"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>

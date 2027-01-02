@@ -13,6 +13,7 @@ const rid = () => Array.from({ length: 10 }, () => ABC[rnd(20)]).join('');
 
 let code, room, key, client, me, game = { round: 0 }, people = new Map(), picked = null, open = false, sendQ = Promise.resolve(), toastT, synced = false;
 const TURN = 20000;                       // each guest gets 20 seconds
+const ROUND = TEST && +params.get('round') * 1000 || 120000;   // the host gets 2 minutes, counted from the first guest
 let checks = new Map(), began = new Map(), phase = '';
 
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -125,23 +126,30 @@ const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', '
 function clock() {
   const g = lineup(), start = p => began.get(p.id + game.round) || inAt(p);
   const inside = g.filter(inAt).sort((a, b) => start(b) - start(a)), wait = g.filter(p => cur(p) && !inAt(p)), slow = g.filter(p => !cur(p));
-  const now = inside[0], left = now && !isDone(now) ? Math.max(0, start(now) + TURN - Date.now()) : 0;
-  return { now, left, wait, slow, next: inside.length || !slow.length ? wait[0] : null, over: !!game.round && !!now && !left && !wait.length && !slow.length };
+  const over = !!game.round && (!!game.reveal || (g.length > 0 && g.every(isDone)));
+  const total = inside.length ? Math.max(0, Math.min(...inside.map(start)) + ROUND - Date.now()) : ROUND, final = !over && !total;
+  const now = inside[0], left = now && !over && !final && !isDone(now) ? Math.max(0, start(now) + TURN - Date.now()) : 0;
+  return { now, left, wait, slow, total, final, over, began: inside.length > 0, next: inside.length || !slow.length ? wait[0] : null };
 }
+const mmss = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function tick() {
   const on = me && !me.gone && game.round; show('clock', on); if (!on) return;
   const c = clock(), mine = lineup().findIndex(p => p.id === me.id) + 1, names = a => a.map(p => p.id === me.id ? 'you' : p.name).join(', ');
-  const ph = game.round + (c.over ? ':over' : c.left ? ':' + c.now.id : ':next:' + (c.next?.id || ''));
-  $('secs').textContent = c.left ? Math.ceil(c.left / 1000) : ''; show('secs', c.left);
-  $('bar').style.width = c.left / TURN * 100 + '%';
-  $('clockT').textContent = c.over ? "Party's over!" : c.left ? (c.now.id === me.id ? "You're on!" : c.now.name + ' is on') : c.next ? (c.next.id === me.id ? "You're up! Ring the bell" : 'Send in ' + c.next.name) : 'Waiting on ' + names(c.slow);
-  $('clockS').textContent = c.over ? 'Everybody has been revealed.' : c.left ? (c.next ? 'Next up: ' + names([c.next]) : c.slow.length ? 'Still to draw: ' + names(c.slow) : 'Last guest!') : c.next ? 'Anyone can check them in below.' : mine ? 'You go in ' + nth(mine) + '. Starts when everyone has drawn.' : 'Starts when everyone has drawn.';
+  const host = game.guesser === me.id, ph = game.round + (c.over ? ':over' : c.final ? ':final' : c.left ? ':' + c.now.id : c.next ? ':next:' + c.next.id : c.slow.length ? ':wait' : ':guess');
+  const timing = c.began && !c.over && !c.final;
+  show('secs', timing); $('secs').textContent = c.left ? Math.ceil(c.left / 1000) : mmss(c.total);
+  $('bar').style.width = (!timing ? 0 : c.left ? c.left / TURN : c.total / ROUND) * 100 + '%';
+  $('clockT').textContent = c.over ? "Party's over!" : c.final ? 'Final guesses!' : c.left ? (c.now.id === me.id ? "You're on!" : c.now.name + ' is on') : c.next ? (c.next.id === me.id ? "You're up! Ring the bell" : 'Send in ' + c.next.name) : c.slow.length ? 'Waiting on ' + names(c.slow) : host ? 'Who are they?' : 'The host is guessing';
+  const sub = c.over ? 'Everybody has been revealed.' : c.final ? (host ? 'One last guess each, then reveal.' : 'The host gets one last guess each.') : c.left ? (c.next ? 'Next up: ' + names([c.next]) : c.slow.length ? 'Still to draw: ' + names(c.slow) : 'Last guest!') : c.next ? 'Anyone can check them in below.' : c.slow.length ? (mine && !c.began ? 'You go in ' + nth(mine) + '. Starts when everyone has drawn.' : c.began ? 'They need to draw a quirk.' : 'Starts when everyone has drawn.') : host ? 'Keep guessing until time runs out.' : 'Stay in character!';
+  $('clockS').textContent = sub + (c.left ? ' Round: ' + mmss(c.total) + ' left' : '');
   if (ph === phase) return;
   const was = phase; phase = ph; render();
   if (!was || !synced || was.split(':')[0] !== String(game.round)) return;
+  const wasGuest = !/:(over|final|next|wait|guess)/.test(was);
   if (c.over) { BELLS.over(); toast("Party's over!", 4000); }
-  else if (!c.left && was.indexOf(':next') < 0) { if (game.guesser === me.id || was === game.round + ':' + me.id) BELLS.time(); }
-  if (!c.left && c.next?.id === me.id) { BELLS.time(); toast("You're up! Ring the bell", 5000); try { navigator.vibrate?.([200, 100, 200]); } catch (e) {} }
+  else if (c.final) { BELLS.time(); toast('Time! Final guesses', 5000); if (host) scrollTo(0, 0); }
+  else if (!c.left && wasGuest && (host || was === game.round + ':' + me.id)) BELLS.time();
+  if (!c.left && !c.final && !c.over && c.next?.id === me.id) { BELLS.time(); toast("You're up! Ring the bell", 5000); try { navigator.vibrate?.([200, 100, 200]); } catch (e) {} }
 }
 setInterval(tick, 200);
 
@@ -177,8 +185,9 @@ function drawOne() {
 function render() {
   const inRoom = !!code; show('home', !inRoom); show('join', inRoom && (!me || me.gone)); const on = inRoom && me && !me.gone; show('party', on);
   if (!on) return;
-  const d = cur(me), host = game.guesser === me.id, r = game.round, done = d && isDone(me), over = clock().over, all = here(), guests = lineup(), playing = guests.some(p => p.id === me.id);
-  show('hostCard', r && host);
+  const d = cur(me), host = game.guesser === me.id, r = game.round, done = d && isDone(me), ck = clock(), over = ck.over, all = here(), guests = lineup(), playing = guests.some(p => p.id === me.id);
+  show('hostCard', r && host && !ck.final && !over); show('finalCard', ck.final);
+  $('finalP').textContent = host ? 'Make one last guess for every guest still standing. Tap Guessed! below for any you get right, then reveal the rest.' : 'The host gets one last guess for every guest still standing. Then reveal the rest.';
   show('drawCard', r && playing && !d && me.quirks.length); show('watchCard', r && !host && !playing && !over);
   show('quirkCard', r && playing && d && !done && !over); show('overCard', over);
   show('doneCard', r && playing && done && !over);
@@ -251,6 +260,7 @@ document.addEventListener('click', e => { const b = e.target.closest('button'); 
   if (x.pick) { picked = x.pick; render(); }
   if (x.bell) { me.bell = +x.bell; BELLS.play(me.bell); save(); } });
 
+$('reveal').onclick = () => { if (clock().final) { game = { ...game, reveal: true, by: me.id, at: Math.max(Date.now(), game.at + 1) }; send('g', game); tick(); scrollTo(0, 0); } };
 // somebody wandered off before drawing: give their spot to whoever has played least
 function subOut(id) {
   if (!game.guests?.includes(id) || cur(people.get(id))) return;
