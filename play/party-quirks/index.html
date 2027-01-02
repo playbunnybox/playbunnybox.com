@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Party Quirks | Bunny Box</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Write a ridiculous quirk, draw someone else's, ring the doorbell and act it out.">
+<meta property="og:title" content="You're invited. Bring a quirk.">
+<meta property="og:description" content="Write a ridiculous quirk, draw someone else's, ring the doorbell and act it out.">
+<link rel="icon" type="image/png" href="../../favicon.png">
+<meta name="theme-color" content="#3E9FD3">
+<style>
+@font-face{font-family:"Nunito";src:url("../../assets/fonts/Nunito-Variable.woff2") format("woff2");font-weight:200 1000;font-display:swap}
+@font-face{font-family:"DM Sans";src:url("../../assets/fonts/DMSans-Variable.woff2") format("woff2");font-weight:100 1000;font-display:swap}
+:root{color-scheme:light;--sky:#3E9FD3;--deep:#1A5F9E;--sun:#FFC83D;--ink:#1B2B44;--muted:#4B5B73;--line:#D3E2EE;--cream:#FFF4D6}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sky);color:var(--ink);font:500 17px/1.5 "DM Sans",system-ui,sans-serif;min-height:100vh;
+padding:max(14px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
+main{max-width:520px;margin:0 auto;display:grid;gap:16px}
+h1,h2,h3,button,.big{font-family:"Nunito",system-ui,sans-serif;font-weight:1000;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:46px;text-align:center}h2{font-size:25px}h3{font-size:19px}
+p{margin:0;text-wrap:pretty}
+.logo{width:150px;display:block;margin:0 auto}
+.card{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:20px;display:grid;gap:14px;box-shadow:0 6px 0 var(--ink)}
+.soft{color:var(--muted);font-size:15px}
+button{font-size:19px;min-height:50px;padding:12px 20px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.45}
+button.go{background:var(--sun)}
+button.small{font-size:15px;min-height:44px;padding:8px 14px;border-width:2px;box-shadow:0 2px 0 var(--ink);border-radius:12px}
+:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+input,textarea{width:100%;font:500 18px/1.4 "DM Sans",sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 14px}
+textarea{resize:none}
+label{font-weight:700;display:grid;gap:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>button{flex:1 1 auto}
+ul{list-style:none;margin:0;padding:0;display:grid}
+li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:2px solid var(--line);flex-wrap:wrap}
+li:first-child{border:0}li>div{flex:1 1 150px;overflow-wrap:anywhere}li b{display:block}
+.tag{font-weight:700;font-size:14px;background:var(--cream);border-radius:99px;padding:4px 11px}
+.box{background:none;border:0;box-shadow:none;padding:0;margin:0 auto;min-height:0;display:grid;gap:12px;justify-items:center;width:100%}
+.box img{width:190px}.box:active{box-shadow:none}
+.box span{background:var(--sun);border:3px solid var(--ink);border-radius:16px;padding:12px 22px;box-shadow:0 4px 0 var(--ink)}
+.shake img{animation:s .16s 6 alternate}@keyframes s{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-8px)}}
+.slip{background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:26px 18px;text-align:center;font-size:27px;overflow-wrap:anywhere}
+.slip.shut{background:var(--ink);color:#fff;font-size:20px}
+.bells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bells button{font-size:16px;padding:8px}
+.bells button[aria-pressed=true]{background:var(--sun)}
+#toast{position:fixed;left:16px;right:16px;top:max(14px,env(safe-area-inset-top));z-index:5;max-width:520px;margin:0 auto;background:var(--sun);border:3px solid var(--ink);border-radius:18px;padding:16px;text-align:center;font-size:21px;box-shadow:0 6px 0 var(--ink)}
+#net{text-align:center;font-weight:700;background:var(--ink);color:#fff;border-radius:12px;padding:8px}
+#qr svg{width:min(210px,100%);height:auto;display:block;margin:auto}
+summary{font:900 18px "Nunito",sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center}
+summary::before{content:"+";margin-right:10px;font-size:24px}details[open]>summary::before{content:"–"}
+details[open]>summary{margin-bottom:10px}
+ol{margin:0;padding-left:22px;display:grid;gap:8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div id="toast" class="big" role="status" hidden></div>
+<p id="net" hidden>Reconnecting…</p>
+<header><img class="logo" src="../../assets/img/bunny-mark.webp" alt="Bunny Box"><h1>Party Quirks</h1></header>
+
+<section id="home" class="card" hidden>
+<h2>Throw a party</h2>
+<p>Write a ridiculous quirk. Draw someone else's. Ring the bell and act it out while the host guesses who on earth you are.</p>
+<button class="go" id="start">Start a party</button>
+<label for="code">Got a party code?<input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="Like HKTWMP"></label>
+<button id="enter">Join that party</button>
+<p class="soft" id="homeMsg" role="alert"></p>
+</section>
+
+<section id="join" class="card" hidden>
+<h2>You're invited!</h2>
+<form id="joinF" style="display:grid;gap:14px"><label for="name">What's your name?<input id="name" maxlength="20" autocomplete="off" required></label><button class="go">Come on in</button></form>
+</section>
+
+<div id="party" style="display:grid;gap:16px" hidden>
+<section id="hostCard" class="card" hidden><h2>You're the host!</h2><p>Your guests are drawing their quirks. When the bell rings, let them in and work out what's wrong with them.</p><p class="soft">Say your guesses out loud. Leave your sound on so you hear the door.</p></section>
+
+<section id="drawCard" class="card" hidden>
+<button id="draw" class="box"><img src="../../assets/img/bunny-mark.webp" alt=""><span>Draw my quirk</span></button>
+<p class="soft" style="text-align:center">Nobody draws their own. Keep it secret!</p>
+</section>
+
+<section id="quirkCard" class="card" hidden>
+<h2>Your secret quirk</h2>
+<div id="slip" class="slip big"></div>
+<div class="row"><button class="small" id="peek"></button><button class="small" id="swap">Swap it for another</button></div>
+<div id="bellPart" style="display:grid;gap:14px"><h3>Pick your doorbell</h3><div class="bells" id="bells"></div>
+<button class="go" id="ring">Ring it and make your entrance</button></div>
+<div id="inPart" style="display:grid;gap:14px"><p>You're in! Stay in character until the host guesses it.</p>
+<div class="row"><button class="go" id="got">The host got me!</button><button class="small" id="again">Ring again</button></div></div>
+</section>
+
+<section id="doneCard" class="card" hidden><h2>Busted!</h2><p>Everyone can see your quirk below. Make your excuses and leave the party.</p><button class="small" id="undo">Oops, they haven't got it yet</button></section>
+
+<section class="card" id="writeCard">
+<h2 id="writeH">Write a quirk for somebody</h2>
+<form id="qF" style="display:grid;gap:12px"><label for="q"><span class="soft">Somebody else will act this out. Be specific. Be terrible.</span><textarea id="q" rows="3" maxlength="140" placeholder="Thinks everyone here is their ex"></textarea></label>
+<div class="row"><button class="go">Put it in the box</button><button type="button" class="small" id="idea">I'm blank, help</button></div></form>
+<details id="mineD" hidden><summary id="mineS"></summary><ul id="mine"></ul></details>
+</section>
+
+<section class="card"><h2 id="guestH">At the party</h2><p id="count" class="soft"></p><ul id="guests"></ul></section>
+
+<section class="card" id="roundCard"><h2 id="roundH">Who's the host?</h2><p class="soft" id="roundP"></p><div class="row" id="pick"></div><button class="go" id="begin" disabled>Start the round</button></section>
+
+<section class="card"><h2>Invite people</h2><p class="big" style="font-size:34px;text-align:center;letter-spacing:.08em" id="codeOut"></p><div id="qr"></div><button id="share">Share the link</button></section>
+
+<section class="card"><details><summary>How to play</summary><ol><li>Everyone writes quirks and puts them in the box. Write as many as you like.</li><li>Pick one person to be the host and start the round.</li><li>Every guest draws a quirk, picks a doorbell and rings it when they're ready to walk in.</li><li>Guests come in one at a time and stay in character. The host keeps guessing out loud.</li><li>When the host gets yours, tap “The host got me!” and leave the party.</li><li>Vote for the best guest, then pick a new host.</li></ol></details>
+<button class="small" id="leave">Leave this party</button><p class="soft">Names and quirks are scrambled before they leave your phone, and only work with your party code. They clear out after about three days.</p></section>
+</div>
+</main>
+<script src="mqtt.min.js"></script>
+<script src="qrcode.js"></script>
+<script src="bells.js"></script>
+<script src="ideas.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
