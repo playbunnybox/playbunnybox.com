@@ -94,6 +94,7 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 <section id="quirkCard" class="card" hidden>
 <h2>Your secret quirk</h2>
 <div id="slip" class="slip big"></div>
+<h3 id="turn" style="text-align:center"></h3>
 <div class="row"><button class="small" id="peek"></button><button class="small" id="swap">Swap it for another</button></div>
 <div id="bellPart" style="display:grid;gap:14px"><h3>Pick your doorbell</h3><div class="bells" id="bells"></div>
 <button class="go" id="ring">Ring it and make your entrance</button></div>
@@ -118,15 +119,15 @@ ol{margin:0;padding-left:22px;display:grid;gap:8px}
 
 <section class="card"><h2>Invite people</h2><p class="big" style="font-size:34px;text-align:center;letter-spacing:.08em" id="codeOut"></p><div id="qr"></div><button id="share">Share the link</button></section>
 
-<section class="card"><details><summary>How to play</summary><ol><li>Everyone writes quirks and puts them in the box. Write as many as you like.</li><li>Pick one person to be the host and start the round.</li><li>Every guest draws a quirk, picks a doorbell and rings it when they're ready to walk in.</li><li>Each guest gets 20 seconds, then the next one comes in. Anyone can tap “Check in” to send somebody through the door.</li><li>Stay in character until the host guesses you. When the last guest's time runs out, the party's over.</li><li>When the host gets yours, tap “The host got me!” and leave the party. Anyone can tap “Guessed!” for you too.</li><li>Vote for the best guest, then pick a new host.</li></ol></details>
+<section class="card"><details><summary>How to play</summary><ol><li>Everyone writes quirks and puts them in the box. Write as many as you like.</li><li>Pick one person to be the host and start the round.</li><li>Every guest draws a quirk, picks a doorbell and rings it when they're ready to walk in.</li><li>The game shuffles the guests and tells each phone when to go in. Each guest gets 20 seconds, then the next one is called. Anyone can tap “Check in” to send somebody through the door.</li><li>Stay in character until the host guesses you. When the last guest's time runs out, the party's over.</li><li>When the host gets yours, tap “The host got me!” and leave the party. Anyone can tap “Guessed!” for you too.</li><li>Vote for the best guest, then pick a new host.</li></ol></details>
 <button class="small" id="leave">Leave this party</button><p class="soft">Names and quirks are scrambled before they leave your phone, and only work with your party code. They clear out after about three days.</p></section>
 </div>
 </main>
 <div id="clock" hidden><div><section><h3 id="clockT"></h3><p id="clockS"></p></section><b id="secs" class="big"></b></div><div class="track"><div id="bar"></div></div></div>
 <script src="mqtt.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="bells.js?v=2"></script>
-<script src="ideas.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<script src="bells.js?v=3"></script>
+<script src="ideas.js?v=3"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>
